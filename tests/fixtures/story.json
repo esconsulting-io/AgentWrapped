@@ -1,0 +1,11 @@
+{
+  "year": 2026,
+  "company": "Synthetic example",
+  "crew": "know",
+  "pages": [
+    {"type": "intro", "headline": "Synthetic example", "sub": "Development fixture, not real usage.", "bg": "bands", "speed": 4},
+    {"type": "bigNumber", "number": 170, "setup": "Fixture tokens", "unit": "synthetic tokens", "steps": ["One", "Two", "Done"], "bg": "swoosh", "speed": 4},
+    {"type": "hours", "hoursPerWeek": 42, "kicker": "Synthetic estimate", "unit": "hours per week", "bg": "rich", "speed": 4},
+    {"type": "finale", "line": "Fixture complete", "sub": "Development only", "numbers": ["170 synthetic tokens"], "bg": "bands", "speed": 4}
+  ]
+}

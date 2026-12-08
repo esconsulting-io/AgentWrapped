@@ -1,0 +1,4 @@
+{
+  "_read_me": "Public launch dates for the early adopter page. Add one entry per model, using the date from the provider's own announcement, and put that announcement link in source. Never guess a date. name must match the model name the usage script prints in the fact sheet (its model family). Models with no entry here are simply left off the timeline.",
+  "launches": []
+}

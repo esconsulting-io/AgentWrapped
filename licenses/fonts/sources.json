@@ -1,0 +1,50 @@
+[
+  {
+    "family": "anybody",
+    "source": "https://github.com/google/fonts/blob/main/ofl/anybody/OFL.txt",
+    "blob_sha": "e9b1e168ce5118e080ce8436783958b748357ac7",
+    "verified": true
+  },
+  {
+    "family": "bigshouldersdisplay",
+    "source": "https://github.com/google/fonts/blob/main/ofl/bigshouldersdisplay/OFL.txt",
+    "blob_sha": "b5a4e0dff07361d6a5da5d7bb403796d3e08a8be",
+    "verified": true
+  },
+  {
+    "family": "delagothicone",
+    "source": "https://github.com/google/fonts/blob/main/ofl/delagothicone/OFL.txt",
+    "blob_sha": "87fae845f60599624117220cf9477a0eca0785c2",
+    "verified": true
+  },
+  {
+    "family": "fraunces",
+    "source": "https://github.com/google/fonts/blob/main/ofl/fraunces/OFL.txt",
+    "blob_sha": "22fa7ce5733434d0c634f6e55116f410858e938c",
+    "verified": true
+  },
+  {
+    "family": "geist",
+    "source": "https://github.com/google/fonts/blob/main/ofl/geist/OFL.txt",
+    "blob_sha": "61f6f4b7853081236aec6407f2dd3c7170997f84",
+    "verified": true
+  },
+  {
+    "family": "geistmono",
+    "source": "https://github.com/google/fonts/blob/main/ofl/geistmono/OFL.txt",
+    "blob_sha": "61f6f4b7853081236aec6407f2dd3c7170997f84",
+    "verified": true
+  },
+  {
+    "family": "instrumentserif",
+    "source": "https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt",
+    "blob_sha": "669ce7917bec662fcf7244d37f49c4277f6fbd73",
+    "verified": true
+  },
+  {
+    "family": "unbounded",
+    "source": "https://github.com/google/fonts/blob/main/ofl/unbounded/OFL.txt",
+    "blob_sha": "1c7db28325aa3a1e8bd8978ef1d760daf3bb357b",
+    "verified": true
+  }
+]

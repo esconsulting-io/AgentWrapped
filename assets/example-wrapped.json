@@ -1,0 +1,733 @@
+{
+ "_note": "EXAMPLE ONLY. Every number and name below is made up to show each page type. Never publish these values.",
+ "year": 2026,
+ "company": "ES Consulting",
+ "crew": "act",
+ "pages": [
+  {
+   "type": "intro",
+   "headline": "Buckle up",
+   "bg": "bands"
+  },
+  {
+   "type": "counter",
+   "number": 1250000,
+   "line": "people used software we shipped this year.",
+   "kicker": "You're next.",
+   "bg": "bands"
+  },
+  {
+   "type": "moment",
+   "setup": "Let's start at the very beginning",
+   "date": "January 6",
+   "time": "9:15 AM",
+   "reveal": "The first project we kicked off in 2026",
+   "detail": "Example client portal",
+   "playing": "Example client portal · Kickoff",
+   "bg": "corner"
+  },
+  {
+   "type": "bigNumber",
+   "setup": "We wrote a lot of code this year",
+   "setupSub": "We kept a tally.",
+   "number": 48210,
+   "unit": "commits shipped",
+   "steps": [
+    "Nice",
+    "Good job",
+    "Bravo",
+    "Stupendous",
+    "Wow wow wow wow"
+   ],
+   "bg": "swoosh"
+  },
+  {
+   "type": "hours",
+   "style": "flip",
+   "hoursPerWeek": 12,
+   "workWeeks": 8,
+   "kicker": "Every week you spent about",
+   "unit": "hours a week with AI",
+   "bg": "rich",
+   "_fact": "ai_hours"
+  },
+  {
+   "type": "months",
+   "values": [
+    900000000.0,
+    1100000000.0,
+    1600000000.0,
+    1400000000.0,
+    2000000000.0,
+    2300000000.0,
+    2100000000.0,
+    2800000000.0,
+    3000000000.0,
+    3600000000.0,
+    3200000000.0,
+    2400000000.0
+   ],
+   "kicker": "Your biggest month",
+   "bg": "rich",
+   "_fact": "biggest_month"
+  },
+  {
+   "type": "heatmap",
+   "year": 2026,
+   "daily": [
+    23,
+    27,
+    0,
+    0,
+    17,
+    13,
+    12,
+    9,
+    33,
+    0,
+    0,
+    57,
+    11,
+    22,
+    42,
+    43,
+    0,
+    63,
+    14,
+    25,
+    22,
+    9,
+    52,
+    62,
+    0,
+    19,
+    29,
+    28,
+    51,
+    58,
+    33,
+    0,
+    50,
+    31,
+    55,
+    35,
+    44,
+    0,
+    0,
+    27,
+    14,
+    67,
+    48,
+    30,
+    0,
+    0,
+    60,
+    30,
+    63,
+    45,
+    22,
+    0,
+    0,
+    40,
+    41,
+    20,
+    25,
+    31,
+    0,
+    15,
+    11,
+    43,
+    56,
+    29,
+    48,
+    0,
+    0,
+    34,
+    20,
+    61,
+    24,
+    14,
+    0,
+    0,
+    58,
+    43,
+    30,
+    23,
+    36,
+    0,
+    0,
+    59,
+    53,
+    24,
+    34,
+    17,
+    66,
+    0,
+    70,
+    56,
+    59,
+    29,
+    19,
+    0,
+    0,
+    47,
+    11,
+    12,
+    38,
+    67,
+    0,
+    33,
+    71,
+    66,
+    36,
+    11,
+    36,
+    0,
+    75,
+    64,
+    45,
+    62,
+    67,
+    79,
+    0,
+    48,
+    34,
+    21,
+    32,
+    43,
+    62,
+    39,
+    0,
+    42,
+    13,
+    50,
+    24,
+    42,
+    42,
+    60,
+    19,
+    49,
+    29,
+    48,
+    29,
+    0,
+    0,
+    77,
+    25,
+    64,
+    72,
+    24,
+    59,
+    0,
+    32,
+    39,
+    14,
+    21,
+    58,
+    0,
+    70,
+    50,
+    97,
+    52,
+    59,
+    93,
+    0,
+    0,
+    88,
+    93,
+    59,
+    129,
+    91,
+    102,
+    0,
+    25,
+    63,
+    63,
+    61,
+    109,
+    0,
+    0,
+    36,
+    25,
+    42,
+    16,
+    42,
+    0,
+    50,
+    74,
+    74,
+    88,
+    81,
+    84,
+    0,
+    0,
+    54,
+    32,
+    68,
+    28,
+    45,
+    0,
+    0,
+    76,
+    43,
+    94,
+    53,
+    64,
+    0,
+    93,
+    39,
+    46,
+    52,
+    62,
+    19,
+    40,
+    80,
+    32,
+    16,
+    53,
+    76,
+    25,
+    40,
+    17,
+    29,
+    84,
+    78,
+    60,
+    72,
+    0,
+    0,
+    52,
+    34,
+    97,
+    13,
+    34,
+    13,
+    40,
+    25,
+    55,
+    98,
+    95,
+    97,
+    0,
+    0,
+    18,
+    33,
+    30,
+    85,
+    78,
+    0,
+    97,
+    99,
+    65,
+    70,
+    61,
+    15,
+    0,
+    25,
+    67,
+    74,
+    41,
+    80,
+    99,
+    0,
+    0,
+    99,
+    71,
+    14,
+    47,
+    52,
+    22,
+    65,
+    56,
+    37,
+    103,
+    48,
+    57,
+    0,
+    0,
+    59,
+    45,
+    37,
+    48,
+    151,
+    100,
+    0,
+    113,
+    109,
+    172,
+    185,
+    117,
+    0,
+    64,
+    158,
+    88,
+    312,
+    115,
+    48,
+    59,
+    0,
+    59,
+    63,
+    176,
+    55,
+    93,
+    0,
+    0,
+    140,
+    27,
+    99,
+    33,
+    15,
+    28,
+    0,
+    73,
+    110,
+    100,
+    87,
+    72,
+    0,
+    0,
+    65,
+    49,
+    57,
+    42,
+    109,
+    0,
+    15,
+    98,
+    21,
+    91,
+    54,
+    81,
+    72,
+    86,
+    52,
+    78,
+    113,
+    70,
+    92,
+    65,
+    0,
+    112,
+    91,
+    61,
+    99,
+    57,
+    0,
+    0
+   ],
+   "kicker": "Your busiest day",
+   "unit": "prompts in one day",
+   "bg": "rich",
+   "_fact": "busiest_prompts"
+  },
+  {
+   "type": "weekday",
+   "values": [
+    62,
+    100,
+    81,
+    74,
+    58,
+    22,
+    15
+   ],
+   "kicker": "Your favorite day to build",
+   "bg": "rich",
+   "_fact": "best_weekday"
+  },
+  {
+   "type": "weekend",
+   "style": "kinetic",
+   "endStyle": "stack",
+   "start": "2026-03-07",
+   "range": "Mar 7 to 8",
+   "weekendTokens": 1200000000,
+   "line": "You were having more fun *coding*.",
+   "bg": "rich",
+   "_fact": "hardest_weekend"
+  },
+  {
+   "type": "manners",
+   "please": 482,
+   "thanks": 317,
+   "bg": "rich",
+   "_fact": "manners"
+  },
+  {
+   "type": "reveal",
+   "question": "New year, new team size?",
+   "questionSub": "Let's find out.",
+   "answerLead": "We grew to",
+   "answer": "8",
+   "answerNote": "Senior engineers, one very busy Slack.",
+   "bg": "bands",
+   "color": "white"
+  },
+  {
+   "type": "statement",
+   "theme": "mint",
+   "line": "We worked across 14 industries",
+   "sub": "Our calendars must be tired.",
+   "bg": "corner"
+  },
+  {
+   "type": "list",
+   "title": "Our top industries",
+   "hint": "Tap to see the projects",
+   "items": [
+    {
+     "name": "Energy"
+    },
+    {
+     "name": "Security"
+    },
+    {
+     "name": "Finance"
+    },
+    {
+     "name": "Healthcare"
+    },
+    {
+     "name": "Retail"
+    }
+   ],
+   "playing": "Energy · 5 projects",
+   "bg": "top"
+  },
+  {
+   "type": "interlude",
+   "line": "You and your clients had chemistry",
+   "sub": "So, what was the vibe?",
+   "crew": [
+    "think",
+    "act",
+    "measure",
+    "protect",
+    "know",
+    "lead"
+   ],
+   "bg": "glow"
+  },
+  {
+   "type": "countdown",
+   "intro": "32 projects kept us busy",
+   "introSub": "But three rose above the rest. Cue the countdown.",
+   "oneLabel": "Our top project",
+   "items": [
+    {
+     "name": "Example agent build",
+     "by": "Example client",
+     "note": "Live in six weeks."
+    },
+    {
+     "name": "Example search assistant",
+     "by": "Example client",
+     "note": "Used by every analyst on day one."
+    },
+    {
+     "name": "Example workflow automation",
+     "by": "Example client",
+     "note": "Took a two day process to ten minutes."
+    }
+   ],
+   "bg": "calm"
+  },
+  {
+   "type": "gauge",
+   "score": 0.3,
+   "detail": "You stuck with Claude Sonnet 64% of the time.",
+   "bg": "rich",
+   "_fact": "top_models"
+  },
+  {
+   "type": "adopter",
+   "year": 2026,
+   "launches": [
+    {
+     "name": "Model A",
+     "date": "2026-02-10"
+    },
+    {
+     "name": "Model B",
+     "date": "2026-04-22"
+    },
+    {
+     "name": "Model C",
+     "date": "2026-06-05"
+    },
+    {
+     "name": "Model D",
+     "date": "2026-08-18"
+    },
+    {
+     "name": "Model E",
+     "date": "2026-10-01"
+    },
+    {
+     "name": "Model F",
+     "date": "2026-11-12"
+    }
+   ],
+   "pick": {
+    "name": "Model D",
+    "launch": "2026-08-18",
+    "first": "2026-08-20"
+   },
+   "bg": "rich",
+   "_fact": "early_adopter",
+   "_sample": "Model names and dates are placeholders for the example only"
+  },
+  {
+   "type": "retry",
+   "when": "May 12",
+   "attempts": [
+    "make the chart work",
+    "make the chart work please",
+    "why is the chart empty",
+    "ok here's the error, fix the chart"
+   ],
+   "bg": "rich",
+   "_fact": "retry_run"
+  },
+  {
+   "type": "topList",
+   "title": "Our top projects",
+   "items": [
+    {
+     "name": "Example workflow automation",
+     "detail": "Example client"
+    },
+    {
+     "name": "Example search assistant",
+     "detail": "Example client"
+    },
+    {
+     "name": "Example agent build",
+     "detail": "Example client"
+    },
+    {
+     "name": "Example data pipeline",
+     "detail": "Example client"
+    },
+    {
+     "name": "Example eval suite",
+     "detail": "Example client"
+    }
+   ],
+   "playing": "Example workflow automation · Example client",
+   "bg": "top"
+  },
+  {
+   "type": "cover",
+   "title": "Our Top Projects",
+   "caption": "Tada, all of them in one place",
+   "button": "See the case studies",
+   "bg": "calm"
+  },
+  {
+   "type": "collage",
+   "theme": "mint",
+   "intro": "Speaking of content, we published 10 blog posts",
+   "title": "Our most read posts",
+   "sub": "Tap to explore",
+   "cards": [
+    {
+     "label": "Example post one"
+    },
+    {
+     "label": "Example post two"
+    },
+    {
+     "label": "Example post three"
+    },
+    {
+     "label": "Example post four"
+    },
+    {
+     "label": "Example post five"
+    }
+   ],
+   "bg": "top"
+  },
+  {
+   "type": "crate",
+   "line": "We hosted 6 exec dinners",
+   "sub": "Flip through the guest book to find the best night.",
+   "cards": [
+    "Boston, March",
+    "Boston, May",
+    "New York, June",
+    "Boston, September",
+    "Boston, November"
+   ],
+   "bg": "corner"
+  },
+  {
+   "type": "interlude",
+   "crew": [
+    "act"
+   ],
+   "bg": "glow"
+  },
+  {
+   "type": "crewReveal",
+   "crew": "act",
+   "label": "Your 2026 character",
+   "title": "The Builder",
+   "why": "Why plan forever when you can ship? 32 projects went live, most of them ahead of schedule.",
+   "bg": "glow"
+  },
+  {
+   "type": "summary",
+   "crew": "act",
+   "lists": [
+    {
+     "title": "Top projects",
+     "items": [
+      "Example workflow automation",
+      "Example search assistant",
+      "Example agent build",
+      "Example data pipeline",
+      "Example eval suite"
+     ]
+    },
+    {
+     "title": "Top industries",
+     "items": [
+      "Energy",
+      "Security",
+      "Finance",
+      "Healthcare",
+      "Retail"
+     ]
+    }
+   ],
+   "stats": [
+    {
+     "label": "Commits shipped",
+     "value": "48,210"
+    },
+    {
+     "label": "Character",
+     "value": "The Builder"
+    }
+   ],
+   "bg": "low"
+  },
+  {
+   "type": "finale",
+   "line": "See you in 2027",
+   "sub": "esconsulting.io",
+   "numbers": [
+    "48,210 commits",
+    "32 projects",
+    "14 industries",
+    "6 dinners",
+    "10 posts",
+    "8 engineers"
+   ],
+   "bg": "bands"
+  }
+ ]
+}

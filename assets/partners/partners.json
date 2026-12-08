@@ -1,0 +1,29 @@
+{
+ "_note": "ES partnerships shown on the partners page. Prefer official partner badge files from the Partners folder in Drive, used exactly as provided ('logo'). Until a partner's official badge is available, 'mark' is the company's logo mark from the Simple Icons set (unchanged, in its brand color), shown on a white chip with the company name. Never draw or alter a logo.",
+ "partners": [
+  {
+   "name": "SpaceX Super Intelligence",
+   "label": "Transformation Partner",
+   "logo": "spacexsi-transformation-partner-dark.svg",
+   "logoWidth": 560
+  },
+  {
+   "name": "OpenAI",
+   "label": "OpenAI Select Partner",
+   "logo": "openai-select-partner-badge.svg",
+   "logoWidth": 470
+  },
+  {
+   "name": "Anthropic",
+   "label": "Partner",
+   "logo": null,
+   "mark": "anthropic-mark.svg"
+  },
+  {
+   "name": "Databricks",
+   "label": "Partner",
+   "logo": null,
+   "mark": "databricks-mark.svg"
+  }
+ ]
+}

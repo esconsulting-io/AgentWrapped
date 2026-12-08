@@ -1,0 +1,3 @@
+# Collection, analysis and HTML generation use the Python standard library.
+# FFmpeg is installed separately. Install Chromium with `playwright install chromium`.
+playwright==1.65.3

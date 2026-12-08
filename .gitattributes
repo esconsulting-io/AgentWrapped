@@ -1,0 +1,4 @@
+* text=auto
+# Preserve supplied asset/license bytes and their upstream whitespace.
+assets/** -text -whitespace
+licenses/** -text -whitespace
