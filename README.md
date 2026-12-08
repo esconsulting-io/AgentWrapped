@@ -4,7 +4,7 @@ Turn your local coding-agent usage into a personal year-in-review: a tap-through
 
 AgentWrapped reads Claude Code and Codex logs locally, and can include a Cursor usage CSV. It produces a fact sheet alongside the story so you can check every number. It carries the Codex fork-history counting fix and accepts privacy-preserving manners counters without storing prompt text.
 
-**This repository is private for now.** Code and documentation use the same [MIT license](LICENSE) as SugarBun. Fonts, logos, illustrations and music have separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md). The bundled reference theme is ES Consulting branded.
+**This repository is private for now.** This licensing proposal uses [Apache-2.0](LICENSE) for project code and documentation, with a separate [ES branding policy](BRANDING.md). The ES reference appearance stays in place: the proposed asset permission would let people make and share ES-branded Wrapped outputs, without granting general use of the ES identity. That asset permission is a review draft and is not yet operative. Fonts, partner marks and music retain separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md).
 
 ## Quick start
 
@@ -80,4 +80,4 @@ python3 -m compileall -q scripts tests
 
 CI uses synthetic logs, runs the counting and pipeline regression tests across supported Python versions, and renders a small synthetic video. It has read-only repository permissions and no deployment or publishing job.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [repository governance](docs/governance.md), and the legacy authoring reference [SKILL.md](SKILL.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [repository governance](docs/governance.md), [NOTICE](NOTICE), and the legacy authoring reference [SKILL.md](SKILL.md). Earlier revisions used MIT; the historical notice is retained in `licenses/LEGACY-MIT.txt`. The proposed change does not revoke earlier grants.

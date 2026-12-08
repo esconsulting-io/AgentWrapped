@@ -1,0 +1,52 @@
+{
+  "policy_status": "review-draft-not-an-operative-grant",
+  "proposed_license": "licenses/ES-BRAND-ASSETS.md",
+  "scope": "ES logos and acorn crew only; excludes fonts, partners, music, code and other files",
+  "assets": [
+    {
+      "path": "assets/logos/es-logo-on-ink.svg",
+      "sha256": "8568182b382a189b480d392e2a5d9ea44b76aad9b4061e1d015835322ef3b03a",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/logos/es-logo-on-paper.svg",
+      "sha256": "71a5b89ca3c3c44c0ee87404280e350f1fe908c529c7fa9797bf63a379e2df90",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/act.svg",
+      "sha256": "cb7031c8bb5e4aa14ae7bc4b105c99d08d3c0adb6ec67a87125833ad055a5e41",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/know.svg",
+      "sha256": "525aa74bf7589f33db0c4dcd7627efe839173cf08bbd780837ce21bbb713c2f9",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/lead.svg",
+      "sha256": "9d70770e7d7fc64a79cdee02d832540f3898d00c60133c874d1a727ff06a9c03",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/measure.svg",
+      "sha256": "0409a2c082db91643915a60fe24b1a2b2775de5d15f50f4bbd6235ee0197dfc8",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/protect.svg",
+      "sha256": "f675f3e7725a2033d44f8defb103f8fd380eabceea437ef2846ea18f5d575d36",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/think.svg",
+      "sha256": "485f5fa7d0a64de895781901e8013968efbed6fc6ec1263804867ef5204e99ac",
+      "rights_status": "pending-confirmation"
+    },
+    {
+      "path": "assets/crew/under-the-hood.svg",
+      "sha256": "d86096e4a48c7f8c7be3b2a6e3b915b4c18f5e15f9d9d22e088724c90be912db",
+      "rights_status": "pending-confirmation"
+    }
+  ]
+}
