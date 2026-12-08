@@ -9,14 +9,14 @@ Everything (fonts, logos, crew icons, images) is inlined so the HTML works
 offline, can be published as an artifact, and can be rendered to video.
 """
 import base64
-import json, mimetypes, re, sys
+import json, mimetypes, re, shutil, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
 ASSETS = SKILL / "assets"
 CREW = ["lead", "think", "know", "act", "protect", "measure", "under-the-hood"]
 TYPES = {"retry", "adopter", "gauge", "manners", "months", "weekday", "weekend", "heatmap", "hours", "loader", "cover", "mix", "partners", "marquee", "intro", "counter", "moment", "bigNumber", "reveal", "statement", "list", "interlude",
-         "countdown", "topList", "collage", "crate", "crewReveal", "summary", "finale"}
+         "countdown", "topList", "collage", "crate", "crewReveal", "summary", "finale", "ask"}
 BANNED = [("—", "em dash"), ("–", "en dash"), ("--", "double hyphen")]
 
 
@@ -114,8 +114,32 @@ def highlights(data):
     return dict(data, pages=pages)
 
 
+def ask_problems(p):
+    """An ask page needs a question, two to four options and an answer that points at one of them.
+    reveal or revealNumber is optional: without it the next page is the reveal."""
+    out = []
+    opts = p.get("options") or []
+    if not str(p.get("question", "")).strip():
+        out.append("ask needs a question")
+    if not 2 <= len(opts) <= 4:
+        out.append("ask needs 2 to 4 options")
+    labels = [o.get("label") if isinstance(o, dict) else o for o in opts]
+    if any(not isinstance(l, str) or not l.strip() for l in labels):
+        out.append("every ask option needs a label")
+    for key in ("answer", "autoPick"):
+        v = p.get(key, 0 if key == "answer" else None)
+        if v is not None and (not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < max(1, len(opts))):
+            out.append(f"ask {key} must be the index of an option")
+    if p.get("kind") not in (None, "guess", "honest", "pick"):
+        out.append("ask kind must be guess, honest or pick")
+    return out
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--web" in sys.argv and len(args) == 1:
+        build_web(Path(args[0]))
+        return
     if len(args) != 2:
         print(__doc__)
         sys.exit(1)
@@ -133,6 +157,8 @@ def main():
     for i, p in enumerate(data.get("pages", [])):
         if p.get("type") not in TYPES:
             problems.append(f"page {i+1}: unknown type {p.get('type')!r}")
+        if p.get("type") == "ask":
+            problems += [f"page {i+1}: {m}" for m in ask_problems(p)]
         if p.get("type") == "countdown" and len(p.get("items", [])) != 3:
             problems.append(f"page {i+1}: countdown needs exactly 3 items (#3, #2, #1 in that order)")
         if p.get("voice") not in (None, "extended", "wide", "tall", "block", "soft"):
@@ -164,11 +190,36 @@ def main():
         print("Cannot build:\n  - " + "\n  - ".join(problems))
         sys.exit(2)
 
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_html(data, music=add_music(out)))
+    for w in warnings:
+        print("warning:", w)
+    print(f"built {out} ({out.stat().st_size // 1024} KB, {len(data['pages'])} pages)")
+
+
+MUSIC = ASSETS / "music" / "es-wrapped-music.mp3"
+MUSIC_NAME = "agentwrapped-music.mp3"
+
+
+def add_music(out):
+    """Copy the soundtrack next to a built page, which plays it from there. Returns its relative URL, or None."""
+    if "--no-music" in sys.argv or not MUSIC.exists():
+        return None
+    dest = out.parent / MUSIC_NAME
+    if not dest.exists() or dest.stat().st_size != MUSIC.stat().st_size:
+        shutil.copyfile(MUSIC, dest)
+    return MUSIC_NAME
+
+
+def render_html(data, web=False, music=None):
+    """The self-contained story page. With web=True the story data is left out: web/share.js builds it in the
+    browser from the share code after #, then runs the player."""
     assets = {
         "logoInk": svg_uri((ASSETS / "logos" / "es-logo-on-ink.svg").read_text()),
         "logoPaper": svg_uri((ASSETS / "logos" / "es-logo-on-paper.svg").read_text()),
         "crew": {c: crew_variants(c) for c in CREW},
         "partners": partner_list(data),
+        "music": music,
     }
     F = ASSETS / "fonts"
     faces = [  # family, file, weight range, extra descriptors
@@ -186,16 +237,26 @@ def main():
         "@font-face{font-family:'%s';src:url(%s) format('woff2');font-weight:%s;%sfont-display:block}"
         % (fam, data_uri(F / f), w, extra) for fam, f, w, extra in faces)
     html = (ASSETS / "story-template.html").read_text()
-    title = f"{data['company']} Wrapped {data['year']}"
+    title = "AgentWrapped" if web else f"{data['company']} Wrapped {data['year']}"
     html = html.replace("__TITLE__", title)
     html = html.replace("/*__FONTS__*/", fonts)
-    html = html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     html = html.replace("/*__ASSETS__*/null", json.dumps(assets))
+    if not web:
+        return html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    html = html.replace("/*__DATA__*/null", "window.__AW_DATA")
+    if html.count("<script>") != 2:
+        raise SystemExit("story-template.html: expected two <script> blocks for the web player")
+    html = html.replace("<script>", '<script type="text/x-agentwrapped" class="aw-main">')
+    share = (SKILL / "web" / "share.js").read_text().replace("</", "<\\/")
+    return html.replace("</body>", "<script>\n" + share + "\n</script>\n</body>", 1)
+
+
+def build_web(out):
+    """web/: the static share player. Host the one file anywhere; links look like <url>#W26.xxxx"""
     out.parent.mkdir(parents=True, exist_ok=True)
+    html = render_html({"year": 0, "company": "AgentWrapped", "pages": []}, web=True, music=add_music(out))
     out.write_text(html)
-    for w in warnings:
-        print("warning:", w)
-    print(f"built {out} ({out.stat().st_size // 1024} KB, {len(data['pages'])} pages)")
+    print(f"built share player {out} ({out.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

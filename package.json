@@ -1,0 +1,22 @@
+{
+  "name": "@esconsulting/agentwrapped",
+  "version": "0.1.0",
+  "description": "Your year with coding agents (Claude Code, Codex, Cursor) as an interactive story, built from the logs on your computer.",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "agentwrapped": "bin/agentwrapped.js"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "assets/",
+    "web/",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

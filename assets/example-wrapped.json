@@ -27,6 +27,31 @@
    "bg": "corner"
   },
   {
+   "type": "ask",
+   "kind": "guess",
+   "question": "Quick game before the big one. How many commits do you think we shipped?",
+   "answer": 2,
+   "options": [
+    {
+     "label": "About 500",
+     "reaction": "Higher. Much higher."
+    },
+    {
+     "label": "About 5,000",
+     "reaction": "Higher. Keep going."
+    },
+    {
+     "label": "About 50,000",
+     "reaction": "You know yourself. Let's see it."
+    },
+    {
+     "label": "About 500,000",
+     "reaction": "Close, but lower."
+    }
+   ],
+   "bg": "calm"
+  },
+  {
    "type": "bigNumber",
    "setup": "We wrote a lot of code this year",
    "setupSub": "We kept a tally.",

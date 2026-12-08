@@ -11,6 +11,18 @@ from pathlib import Path
 import subprocess
 import sys
 import shutil
+import webbrowser
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import questions  # noqa: E402
+import voice  # noqa: E402
+
+# Where the story's voice lines are written by our model (server/voice_server.py). Set to the hosted endpoint once
+# it is deployed; AGENTWRAPPED_VOICE_URL overrides it. Empty means the fixed lines are used.
+DEFAULT_VOICE_URL = 'https://agentwrapped-voice.tobi-86b.workers.dev/api/voice'   # server/worker/voice-worker.js
+# The hosted player at this address rebuilds a story from the share code after #. Browsers never send that part to
+# the server, so the site sees nothing; `--share-url ''` turns the link off.
+DEFAULT_SHARE_URL = 'https://wrapped.esconsulting.io/'
 
 HERE = Path(__file__).resolve().parent
 PROVIDERS = {'claude': 'claude', 'codex': 'openai', 'cursor': 'cursor', 'grok': 'grok'}
@@ -47,11 +59,18 @@ def parse_args(argv=None):
     ap.add_argument('--cursor-note', help='note about the date or coverage of a supplied Cursor export')
     ap.add_argument('--hours-per-week', type=weekly_hours, help='your weekly estimate; records its source in the fact sheet')
     ap.add_argument('--remember', action='store_true', help='opt in to the local ~/.es-wrapped token ledger')
-    ap.add_argument('--no-partners', action='store_true')
+    ap.add_argument('--partners', action='store_true', help='add the partners page (off by default)')
     ap.add_argument('--no-music', action='store_true')
     ap.add_argument('--no-video', action='store_true', help='render cards and preview only')
     ap.add_argument('--no-render', action='store_true', help='build HTML only; no Playwright or FFmpeg needed')
     ap.add_argument('--rebuild', action='store_true', help='use the existing story and facts, without collecting logs again')
+    ap.add_argument('--open', action='store_true', help='open the finished story in your browser')
+    ap.add_argument('--no-questions', action='store_true', help='leave out the interactive ask pages')
+    ap.add_argument('--share-url', default=os.environ.get('AGENTWRAPPED_SHARE_URL', DEFAULT_SHARE_URL),
+                    help='base URL of a hosted share player; prints your share link as <url>#<share code>')
+    ap.add_argument('--voice-url', default=os.environ.get('AGENTWRAPPED_VOICE_URL', DEFAULT_VOICE_URL),
+                    help='voice server that writes the captions with our model (sends captions and public counts only)')
+    ap.add_argument('--no-voice', action='store_true', help='keep the fixed captions; send nothing')
     return ap.parse_args(argv)
 
 
@@ -94,7 +113,7 @@ def apply_hours(story, facts, hours):
             kicker='Every week you spent about', unit='hours a week with AI', bg='rich', _fact='ai_hours'))
 
 
-def assemble_story(ai, local, local_facts, name, partners=True):
+def assemble_story(ai, local, local_facts, name, partners=False):
     story = copy.deepcopy(ai)
     story['pages'] = [p for p in story['pages'] if ready(p)]
     intro = next(p for p in story['pages'] if p['type'] == 'intro')
@@ -106,11 +125,30 @@ def assemble_story(ai, local, local_facts, name, partners=True):
         habits.append(dict(type='bigNumber', number=score['value'], setup='How AI-pilled are you?',
             unit='out of 100', setupSub=score['display'], bg='rich', _fact='pilled'))
     index = next((i for i, p in enumerate(story['pages']) if p['type'] == 'marquee'), len(story['pages']) - 2)
+    # Management style (how you work with agents) replaces model personality: agent logs are mostly cached
+    # context, so the token-based personality picks The Reader for nearly everyone.
+    style = [copy.deepcopy(p) for p in local['pages'] if ready(p) and p['type'] in ('marquee', 'crewReveal')]
+    if len(style) == 2:
+        story['pages'] = [p for i, p in enumerate(story['pages'])
+                          if not (i >= index and p['type'] in ('marquee', 'crewReveal'))]
+        title = style[1].get('title', '')
+        for page in story['pages']:
+            for stat in page.get('stats', []) if page['type'] == 'summary' else []:
+                if stat.get('label') == 'Model personality':
+                    stat.update(label='Management style', value=title)
+            if page['type'] == 'summary':
+                page['crew'] = style[1].get('crew', page.get('crew'))
+        habits += style
     story['pages'][index:index] = habits + ([{'type': 'partners'}] if partners else [])
     for prev, cur in zip(story['pages'], story['pages'][1:]):
         if prev.get('theme') == cur.get('theme') == 'mint':
             cur.pop('theme', None)
     return story
+
+
+def share_link(base, code):
+    """The public link: a hosted player plus the share code after #, which browsers never send to the server."""
+    return base.split('#', 1)[0] + '#' + code
 
 
 def fact_sheet(local, ai):
@@ -163,18 +201,30 @@ def main(argv=None):
         records = [json.loads(s) for s in (out / 'local/requests.jsonl').read_text().splitlines() if s.strip()]
         add_manners(ai, ai_facts, records)
         story = assemble_story(ai, read_json(out / 'local/pages-draft.json'), local_facts,
-                               local_facts.get('name'), not args.no_partners)
+                               local_facts.get('name'), args.partners)
     if args.cursor_note and args.cursor_note not in local_facts['notes']:
         local_facts['notes'].append(args.cursor_note)
     apply_hours(story, ai_facts, args.hours_per_week)
+    if not args.rebuild:
+        questions.insert(story, {} if args.no_questions else questions.build(ai_facts, local_facts))
+    if args.voice_url and not args.no_voice:
+        print('Writing captions with our model (captions and public counts only; no prompts, no logs)...', flush=True)
+        used, asked = voice.run(story, args.voice_url)
+        print(f'  {used} of {asked} captions are new' if used else '  model unavailable; keeping the fixed captions', flush=True)
+    elif args.no_voice:
+        voice.restore(story)
+    code = local_facts.get('code')
+    # the local page's share button hands out the hosted link (a file on your disk can't be opened by anyone else)
+    story['shareUrl'] = share_link(args.share_url, code) if args.share_url and code else None
     write_json(out / 'wrapped.json', story)
     write_json(out / 'local/facts.json', local_facts)
     write_json(out / 'ai/facts.json', ai_facts)
     (out / 'fact-sheet.md').write_text(fact_sheet(local_facts, ai_facts))
     full = out / f"agentwrapped-{story['year']}.html"
     short = out / f"agentwrapped-{story['year']}-highlights.html"
-    run(sys.executable, HERE / 'build_story.py', out / 'wrapped.json', full)
-    run(sys.executable, HERE / 'build_story.py', out / 'wrapped.json', short, '--highlights')
+    quiet = ['--no-music'] if args.no_music else []
+    run(sys.executable, HERE / 'build_story.py', out / 'wrapped.json', full, *quiet)
+    run(sys.executable, HERE / 'build_story.py', out / 'wrapped.json', short, '--highlights', *quiet)
     if not args.no_render:
         # Keep cards from previous builds out of the current contact sheet.
         expected = {f'{i+1:02d}-{p["type"]}.png' for i, p in enumerate(story['pages'])}
@@ -188,6 +238,13 @@ def main(argv=None):
                 *(['--no-music'] if args.no_music else []))
             (out / 'es-wrapped.mp4').replace(out / f"agentwrapped-{story['year']}.mp4")
     print(f'Done: {out}\nStory: {full}\nFacts: {out / "fact-sheet.md"}', flush=True)
+    if story.get('shareUrl'):
+        print(f"\nYour story, hosted (send this link to anyone):\n  {story['shareUrl']}\n"
+              "  The link carries only a first name and about 20 numbers, after the #. No logs, no prompts.", flush=True)
+    elif code:
+        print(f'Share code: {code}\n  (only a first name and about 20 numbers; set --share-url to get a link)', flush=True)
+    if args.open:
+        webbrowser.open(full.as_uri())
 
 
 if __name__ == '__main__':

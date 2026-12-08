@@ -1,0 +1,7 @@
+# npx wrangler@3 deploy  (from server/worker, logged in to the ES Consulting account)
+name = "agentwrapped-voice"
+main = "voice-worker.js"
+compatibility_date = "2026-11-01"
+
+[ai]
+binding = "AI"

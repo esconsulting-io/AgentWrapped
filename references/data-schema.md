@@ -42,6 +42,8 @@
 
 `statement`: `line`, `sub`.
 
+`ask`: an interactive question in a chat. `kind` (`guess`, `honest` or `pick`), `question`, `options` (2 to 4, each a string or `{ "label", "reaction" }`), `answer` (index of the true option), optional `right` and `wrong` (reactions when an option has none; `{you}` is replaced by the picked label), optional `skip` (reaction when the viewer taps past), optional `reveal` (text) or `revealNumber` with `revealSuffix`, `revealLead` and `revealNote`. Without a reveal, the next page is the reveal. The tap-through player waits at the options until the viewer answers; renders answer by themselves with `autoPick`, else `answer`. The video highlights cut leaves ask pages out. `make_wrapped.py` adds them from the fact sheet (see `scripts/questions.py`); `--no-questions` turns them off.
+
 `list`: `title`, `items` (up to 5, each `{ "name" }`), optional `hint` (small line under #1, for example "Tap to see the projects").
 
 `mix`: `title`, `items` (up to 6, each `{ "name", "value" }` where value is a percentage), optional `note` (for example "Share of all tokens"). Bars grow while the percentages count up.
