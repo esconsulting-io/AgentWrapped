@@ -78,6 +78,10 @@ body.render #back,body.render #mute,body.render #pause{display:none}
 #shareMenu div.alt{background:transparent;color:var(--white);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
 #badge{position:absolute;right:0;bottom:4px;width:84px;height:84px;border-radius:50%;background:var(--white);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Anybody";font-variation-settings:"wdth" 150;font-weight:850;font-size:19px;line-height:1}
 #badge b{font-size:28px}
+#start{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(14,37,27,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--white);cursor:pointer}
+#start.on{display:flex}#start b{width:200px;height:200px;border-radius:50%;background:var(--white);color:#0e251b;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+#start span{font-size:46px;font-weight:700}#start small{font-size:28px;opacity:.75}
+.render #start{display:none!important}
 #paused{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;font-size:40px;font-weight:600;color:var(--white);background:rgba(14,37,27,.35)}
 .render #next,.render #share,.render #shareMenu,.render #badge,.render #paused,.card-mode .cbtn{display:none!important}
 .render .cbtn{pointer-events:none}
@@ -164,6 +168,7 @@ body.render #back,body.render #mute,body.render #pause{display:none}
     <div id="bar"><i></i></div>
   </div>
   <div id="paused">Paused</div>
+  <div id="start"><b><svg width="84" height="84" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4a1 1 0 001.5.86l11.2-7.2a1 1 0 000-1.72L9.5 3.94A1 1 0 008 4.8z"/></svg></b><span>Tap to start</span><small>Sound on</small></div>
   <div id="grain"></div>
 </div>
 <script>
@@ -1590,7 +1595,7 @@ if(!RENDER){
   const go=d=>{closeShare();clock=pages[clamp(pageAt(clock)+d,0,pages.length-1)].start};
   // ?p=N opens the story at page N (a link to one slide)
   const startP=+new URLSearchParams(location.search).get("p");if(startP>=1&&startP<=pages.length)clock=pages[startP-1].start;
-  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#shareMenu,#back,#mute,#pause,#next,.opt");
+  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#shareMenu,#back,#mute,#pause,#next,.opt,#start");
   let swallow=false;
   stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{held=true;setPaused(true)},260)});
   stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){setPaused(false);return}
@@ -1607,6 +1612,13 @@ if(!RENDER){
   addEventListener("pointerdown",firstGesture,true);addEventListener("keydown",firstGesture,true);
   $("mute").addEventListener("click",()=>{if(!started){started=true;soundOn=true}else soundOn=!soundOn;
     $("mute").classList.toggle("off",!soundOn);$("mute").title=soundOn?"Sound off":"Sound on";if(soundOn)sound(!paused);else if(music)fadeTo(0,()=>music.pause())});
+  // browsers block sound until the first tap, so the story waits on a "Tap to start" screen; that tap starts the
+  // music with page one. If the browser lets it play anyway (a returning visitor), the screen is skipped.
+  const gate=$("start");
+  const begin=()=>{if(!gate.classList.contains("on"))return;gate.classList.remove("on");started=true;setPaused(false)};
+  if(music){paused=true;gate.classList.add("on");music.play().then(()=>{music.pause();begin()}).catch(()=>{})}
+  gate.addEventListener("click",begin);
+  addEventListener("keydown",k=>{if(gate.classList.contains("on")){k.preventDefault();k.stopImmediatePropagation();begin()}},true);
   addEventListener("keydown",k=>{if(k.key==="ArrowRight"||k.key==="ArrowDown")go(1);if(k.key==="ArrowLeft"||k.key==="ArrowUp")go(-1);
     if(/^[1-9]$/.test(k.key)){const g=pages[pageAt(clock)];if(g.b.pick)g.b.pick(+k.key-1)}
     if(k.key===" "){k.preventDefault();closeShare();setPaused(!paused)}});
