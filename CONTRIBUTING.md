@@ -13,6 +13,6 @@ Rendering changes also need the Playwright/FFmpeg setup in the README and a synt
 
 Keep counting changes grounded in a failing regression case. Preserve original measurements when adding a user override, and explain missing or approximate data in the fact sheet. Keep collection local and browser/network actions explicit.
 
-Contributions to project code and documentation are reviewed under the [MIT license](LICENSE). Contributors must have the rights to submit their work; separate asset terms in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) still apply. No CLA is introduced here.
+Contributions to project code and documentation are reviewed under [Apache-2.0](LICENSE) in this proposal. Contributors must have the rights to submit their work. ES brand assets are excluded from that code license and need separate rights-holder clearance; the proposed terms in [BRANDING.md](BRANDING.md) are not yet operative. Font, partner and music terms in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) still apply. No CLA is introduced here.
 
 Main requires a pull request, one approval, resolved review conversations and passing CI. Maintainers manage release tags. No deployment or public package release is configured.

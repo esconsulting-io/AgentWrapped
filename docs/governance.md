@@ -8,4 +8,4 @@ Main follows SugarBun's review pattern: a pull request, one approval, stale appr
 
 Version tags matching `v*` are preserved against update/deletion. Creation is restricted to the same release actors as SugarBun. Repository workflow tokens default to read access and cannot approve pull requests. There is no deployment or package publishing workflow.
 
-Code and documentation use MIT. Asset licenses are separate. Follow the public-release checklist before changing visibility or distributing assets publicly.
+This proposal uses Apache-2.0 for code and documentation. Earlier code revisions used MIT, whose historical notice is retained. The ES branding permission is a separate review draft for Wrapped outputs and generator distributions, not general brand use. It requires rights-holder/legal adoption before it becomes operative. Other asset licenses remain separate. Follow the public-release checklist before changing visibility or distributing assets publicly.
