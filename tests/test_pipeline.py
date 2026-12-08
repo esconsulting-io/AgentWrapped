@@ -56,7 +56,7 @@ class PipelineTests(unittest.TestCase):
             env.update(HOME=tmp, CODEX_HOME=str(codex), CLAUDE_CONFIG_DIR=str(home / '.claude'),
                        PYTHONDONTWRITEBYTECODE='1')
             out = home / 'report'
-            cmd = [sys.executable, str(ROOT / 'scripts/make_wrapped.py'), '--out', str(out), '--no-render']
+            cmd = [sys.executable, str(ROOT / 'scripts/make_wrapped.py'), '--out', str(out), '--no-render', '--no-voice']
             result = subprocess.run(cmd + ['--name', 'Taylor', '--year', '2026', '--tz', 'UTC', '--hours-per-week', '55'],
                                     env=env, cwd=tmp, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -69,6 +69,8 @@ class PipelineTests(unittest.TestCase):
             self.assertFalse((home / '.es-wrapped').exists())
             self.assertNotIn('Please help with example', (out / 'local/requests.jsonl').read_text())
             self.assertTrue((out / 'agentwrapped-2026.html').exists())
+            asks = [p for p in story['pages'] if p['type'] == 'ask']
+            self.assertTrue(asks, 'expected interactive ask pages from the synthetic facts')
             # Rebuild must use saved data, even after the source logs are no longer available.
             (sessions / 'rollout-synthetic.jsonl').unlink()
             result = subprocess.run(cmd + ['--rebuild', '--hours-per-week', '42'], env=env, cwd=tmp,
@@ -76,6 +78,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue(any(p['type'] == 'hours' and p['hoursPerWeek'] == 42
                                 for p in cli.read_json(out / 'wrapped.json')['pages']))
+            self.assertEqual([p for p in cli.read_json(out / 'wrapped.json')['pages'] if p['type'] == 'ask'], asks)
 
 
 if __name__ == '__main__':

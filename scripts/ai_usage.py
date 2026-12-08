@@ -235,6 +235,15 @@ def read_records(path):
 
 
 # ---------- helpers ----------
+def personality_scores(big_share, read_write, output_share, small_share, n_providers, n_models):
+    """Each personality scored 0 to 1 against a realistic range, so typical use lands in the middle and only standout
+    use scores high. Agent tools read far more than they write (30:1 to 100:1 is normal) and most of that is cache, so
+    the Reader starts at 10:1 and cache is not counted: caching comes from the tools, not from how the person works."""
+    rng = lambda v, lo, hi: max(0.0, min(1.0, (v - lo) / (hi - lo)))
+    return {"think": rng(big_share, .05, .60), "know": rng(read_write, 10, 200), "act": rng(output_share, .03, .25),
+            "measure": rng(small_share, .05, .50), "lead": (rng(n_providers, 1, 4) + rng(n_models, 2, 12)) / 2}
+
+
 def human(n):
     n = float(n)
     for div, word in ((1e12, "trillion"), (1e9, "billion"), (1e6, "million")):
@@ -583,13 +592,8 @@ def main():
     share = lambda pat: sum(v for m, v in by_fam.items() if re.search(pat, m, re.I)) / total
     BIGP, SMALLP = r"opus|OpenAI o\d|pro|fable", r"haiku|mini|nano|flash|fast"
     big_share, small_share = share(BIGP), share(SMALLP)
-    scores = {
-        "think": max(facts.get("reasoning_share", {}).get("value", 0) * 2, big_share),
-        "know": min(1, (facts.get("read_write_ratio", {}).get("value", 0) / 20)) * .8 + facts.get("cache_share", {}).get("value", 0) * .5,
-        "act": (outp / total if total else 0) * 2,
-        "measure": small_share * .9,
-        "lead": min(1, (len(provs) - 1) / 4) * .4 + min(1, (len(by_fam) - 1) / 15) * .4,
-    }
+    scores = personality_scores(big_share, facts.get("read_write_ratio", {}).get("value", 0), outp / total if total else 0,
+                                small_share, len(provs), len(by_fam))
     pick_c = max(scores, key=scores.get)
     titles = {"think": "The Thinker", "know": "The Reader", "act": "The Builder", "measure": "The Efficient One", "lead": "The Explorer"}
     why = {
@@ -600,7 +604,7 @@ def main():
         "lead": f"You worked across {len(provs)} providers and {len(by_fam)} model families.",
     }
     fact("personality", "Model personality", pick_c, f"{titles[pick_c]}: {why[pick_c]}",
-         "Highest score among: reasoning-model share (think), read to write ratio and cache use (know), output share (act, The Builder), small-model share (measure, The Efficient One), provider and model variety (lead). Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(scores.items(), key=lambda x: -x[1])),
+         "Highest score, each scored against a realistic range so typical use lands in the middle: big-model share 5% to 60% (think), read to write ratio 10:1 to 200:1 (know), output share 3% to 25% (act, The Builder), small-model share 5% to 50% (measure, The Efficient One), 1 to 4 providers averaged with 2 to 12 models (lead). Cache use is left out: it comes from the tools, not the person. Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(scores.items(), key=lambda x: -x[1])),
          "crewReveal")
 
     # ---------- draft pages ----------
@@ -700,7 +704,7 @@ def main():
     pages.append({"type": "marquee", "phraseStyle": "clean", "phrases": PHRASES[pick_c], "line": "Your model personality is...", "bg": "calm"})
     pages.append({"type": "crewReveal", "crew": pick_c, "label": "Your model personality", "title": titles[pick_c], "why": why[pick_c], "bg": "glow", "_fact": "personality"})
     pages.append({"type": "summary", "crew": pick_c, "lists": [{"title": "Top models", "items": [m for m, _ in tm[:5]]}, {"title": "Providers", "items": [p for p, _ in by_prov.most_common(5)]}],
-                  "stats": [{"label": "Tokens processed", "value": human(total)}, {"label": "Model personality", "value": titles[pick_c]}], "bg": "low"})
+                  "stats": [{"label": "Tokens processed", "value": human(total)}, {"label": "Models used", "value": str(len(by_fam))}, {"label": "Model personality", "value": titles[pick_c]}], "bg": "low"})
     pages.append({"type": "finale", "line": f"See you in {a.year + 1}", "sub": "esconsulting.io",
                   "numbers": [f"{human(total)} tokens", f"{len(by_fam)} models", f"{len(provs)} providers", titles[pick_c]] + ([f"{T['requests']['value']:,.0f} calls"] if "requests" in T else []), "bg": "bands"})
 

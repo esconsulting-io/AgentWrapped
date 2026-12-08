@@ -13,7 +13,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#050d09;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{display:flex;align-items:center;justify-content:center;font-family:"Geist",system-ui,sans-serif}
-#stage{position:relative;width:var(--W);height:var(--H);overflow:hidden;background:var(--ink);transform-origin:center center;flex:none}
+#stage{position:relative;z-index:1;width:var(--W);height:var(--H);overflow:hidden;background:var(--ink);transform-origin:center center;flex:none}
 .bg{position:absolute;inset:-3%;width:106%;height:106%}
 #grain{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;z-index:40;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
@@ -55,11 +55,12 @@ body{display:flex;align-items:center;justify-content:center;font-family:"Geist",
 #scrim{position:absolute;left:0;right:0;top:0;height:300px;z-index:29;pointer-events:none;background:linear-gradient(180deg,rgba(14,37,27,.82) 0%,rgba(14,37,27,.6) 45%,rgba(14,37,27,0) 100%)}
 #stage.onmint #scrim{background:linear-gradient(180deg,rgba(204,246,100,.85) 0%,rgba(204,246,100,.6) 45%,rgba(204,246,100,0) 100%)}
 .cbtn{position:absolute;top:66px;width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;color:var(--white);pointer-events:auto;cursor:pointer}
-#back{left:46px}#mute{right:46px}
-body.render #back,body.render #mute{display:none}
+#back{left:46px}#mute{right:46px}#pause{right:146px}
+#pause .play,#pause.on .bars{display:none}#pause.on .play{display:inline}
+body.render #back,body.render #mute,body.render #pause{display:none}
 #stage.onmint .cbtn{background:rgba(14,37,27,.12);color:var(--ink)}
 #logoInk,#logoPaper{position:absolute;left:50%;top:82px;height:52px;transform:translateX(-50%)}
-#pill{position:absolute;left:50%;top:68px;transform:translateX(-50%);max-width:620px;height:80px;padding:0 34px 0 26px;border-radius:40px;background:rgba(0,0,0,.32);color:var(--white);display:flex;align-items:center;gap:16px;font-size:28px;font-weight:650;white-space:nowrap;opacity:0}
+#pill{position:absolute;left:50%;top:68px;transform:translateX(-50%);max-width:520px;height:80px;padding:0 34px 0 26px;border-radius:40px;background:rgba(0,0,0,.32);color:var(--white);display:flex;align-items:center;gap:16px;font-size:28px;font-weight:650;white-space:nowrap;opacity:0}
 #pill span{overflow:hidden;text-overflow:ellipsis}
 #stage.onmint #pill{background:rgba(14,37,27,.12);color:var(--ink)}
 .eq{display:flex;align-items:flex-end;gap:4px;height:26px;flex:none}.eq i{width:5px;background:currentColor;border-radius:2px}
@@ -72,12 +73,47 @@ body.render #back,body.render #mute{display:none}
 #stage.onmint #next{color:var(--ink)}#stage.onmint #next b{background:rgba(14,37,27,.12)}
 #share{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--white);color:#111;font-size:32px;font-weight:700;padding:26px 46px;border-radius:60px;pointer-events:auto;cursor:pointer;white-space:nowrap}
 #stage.onmint #share{background:var(--ink);color:var(--mint)}
+#shareMenu{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:none;flex-direction:column;gap:14px;background:rgba(14,37,27,.92);padding:22px;border-radius:40px;pointer-events:auto;z-index:40;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#shareMenu.on{display:flex}#shareMenu div{background:var(--white);color:#111;font-size:30px;font-weight:700;padding:22px 44px;border-radius:50px;cursor:pointer;white-space:nowrap;text-align:center}
+#shareMenu div.alt{background:transparent;color:var(--white);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
 #badge{position:absolute;right:0;bottom:4px;width:84px;height:84px;border-radius:50%;background:var(--white);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Anybody";font-variation-settings:"wdth" 150;font-weight:850;font-size:19px;line-height:1}
 #badge b{font-size:28px}
+#start{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(14,37,27,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--white);cursor:pointer}
+#start.on{display:flex}#start b{width:200px;height:200px;border-radius:50%;background:var(--white);color:#0e251b;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+#start span{font-size:46px;font-weight:700}#start small{font-size:28px;opacity:.75}
+.render #start{display:none!important}
 #paused{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;font-size:40px;font-weight:600;color:var(--white);background:rgba(14,37,27,.35)}
-.render #next,.render #share,.render #badge,.render #paused,.card-mode .cbtn{display:none!important}
+.render #next,.render #share,.render #shareMenu,.render #badge,.render #paused,.card-mode .cbtn{display:none!important}
 .render .cbtn{pointer-events:none}
 .card-mode #bar{display:none}
+#mute .x{display:none}#mute.off .x{display:inline}#mute.off{opacity:.7}
+/* wide screens: the story sits in a room lit by its own colors */
+#amb{position:fixed;left:-15%;top:-15%;width:130%;height:130%;filter:blur(90px) saturate(1.35);opacity:0;transition:opacity 1s;pointer-events:none;z-index:0}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:0;display:none;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(5,13,9,0) 35%,rgba(5,13,9,.82) 100%)}
+.desk{display:none;position:fixed;z-index:2;color:#F7F3EA;font-family:"Geist Mono",monospace}
+.wide #amb{opacity:.62}.wide #vig{display:block}.wide .desk{display:flex}
+.wide #stage{border-radius:56px;box-shadow:0 50px 140px rgba(0,0,0,.6),0 0 0 2px rgba(247,243,234,.07)}
+.side{top:50%;width:60px;height:60px;margin-top:-30px;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;background:rgba(247,243,234,.1);border:1px solid rgba(247,243,234,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,transform .2s,opacity .3s}
+.side:hover{background:rgba(247,243,234,.22);transform:scale(1.06)}.side.off{opacity:.25;pointer-events:none}
+#mark{top:26px;left:32px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;align-items:center;gap:10px}
+#mark b{font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;letter-spacing:0;text-transform:none;opacity:1}
+#count{top:30px;right:34px;font-size:12px;letter-spacing:.12em;opacity:.6}
+#hint{bottom:22px;left:0;right:0;justify-content:center;gap:22px;font-size:11.5px;letter-spacing:.04em;opacity:.5}
+#hint kbd{font-family:inherit;border:1px solid rgba(247,243,234,.35);border-radius:5px;padding:1px 6px;margin-right:6px}
+.render #amb,.render #vig,.render .desk{display:none!important}
+
+/* ask: a chat with the acorn. Bot bubbles on the left, your answer on the right, then the real number */
+.askw{position:absolute;left:96px;right:96px;top:270px;display:flex;flex-direction:column;gap:26px;text-align:left}
+.askw .who{display:flex;align-items:center;gap:18px;font-size:28px;font-weight:650}
+.askw .av{width:64px;height:64px}
+.askw .bub{font-family:"Geist Mono",monospace;font-size:40px;line-height:1.38;padding:28px 34px;border-radius:34px;max-width:88%;align-self:flex-start;border-bottom-left-radius:8px}
+.askw .bub.me{align-self:flex-end;border-radius:34px;border-bottom-right-radius:8px;font-family:"Geist",sans-serif;font-weight:700}
+.askw .dots{letter-spacing:.12em}
+.askw .opts{display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.askw .opt{all:unset;box-sizing:border-box;width:100%;padding:26px 36px;border-radius:44px;border:3px solid var(--tc);color:var(--tc);font-family:"Geist",sans-serif;font-weight:700;font-size:36px;cursor:pointer;pointer-events:auto}
+.askw .opt:hover{background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.render .askw .opt{pointer-events:none}
+.askw .rv{text-align:center;margin-top:20px}
 
 /* ===== page parts ===== */
 .odo{display:inline-flex;overflow:hidden;vertical-align:bottom}
@@ -108,6 +144,10 @@ body.render #back,body.render #mute{display:none}
 </style>
 </head>
 <body>
+<canvas id="amb" width="64" height="40"></canvas><div id="vig"></div>
+<div class="desk" id="mark">AgentWrapped <b></b></div><div class="desk" id="count"></div>
+<div class="desk side" id="sPrev" title="Back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="desk side" id="sNext" title="Next"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
+<div class="desk" id="hint"><span><kbd>←</kbd><kbd>→</kbd>move</span><span><kbd>space</kbd>pause</span><span><kbd>1</kbd>–<kbd>4</kbd>answer</span><span>click and hold to pause</span></div>
 <div id="stage">
   <canvas class="bg" id="bgA" width="180" height="320"></canvas>
   <canvas class="bg" id="bgB" width="180" height="320"></canvas>
@@ -117,15 +157,18 @@ body.render #back,body.render #mute{display:none}
     <div class="cbtn" id="back" title="Back"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
     <img id="logoInk" alt="ES Consulting"><img id="logoPaper" alt="ES Consulting">
     <div id="pill"><div class="eq"><i></i><i></i><i></i></div><span></span></div>
-    <div class="cbtn" id="mute" title="Sound off"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 010 5"/><path d="M18 7a7 7 0 010 10"/></svg></div>
+    <div class="cbtn" id="pause" title="Pause"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><g class="bars"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></g><path class="play" d="M7.5 4.8v14.4a1 1 0 001.5.86l11.2-7.2a1 1 0 000-1.72L9 3.94a1 1 0 00-1.5.86z"/></svg></div>
+    <div class="cbtn" id="mute" title="Sound off"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 010 5"/><path d="M18 7a7 7 0 010 10"/><path class="x" d="M3.5 3.5l17 17"/></svg></div>
   </div>
   <div id="bottom">
     <div id="next"><span>Next</span><b><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></b></div>
-    <div id="share">Share this story</div>
+    <div id="share">Share</div>
+    <div id="shareMenu"><div id="shSlide">Share this slide</div><div id="shAll" class="alt">Share the whole story</div></div>
     <div id="badge"><span>TOP</span><b>5</b></div>
     <div id="bar"><i></i></div>
   </div>
   <div id="paused">Paused</div>
+  <div id="start"><b><svg width="84" height="84" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4a1 1 0 001.5.86l11.2-7.2a1 1 0 000-1.72L9.5 3.94A1 1 0 008 4.8z"/></svg></b><span>Tap to start</span><small>Sound on</small></div>
   <div id="grain"></div>
 </div>
 <script>
@@ -1416,6 +1459,57 @@ T.finale=p=>{
 
 /* ---------- engine ---------- */
 const stage=document.getElementById("stage"),pagesEl=document.getElementById("pages"),$=id=>document.getElementById(id);
+// Ask: the acorn asks you something in a chat (a guess, an honest self-report, or this-or-that), you tap an answer,
+// it reacts to your pick, then the real number lands. The interactive player holds at the options (gate) until you
+// answer or tap past. Renders answer by themselves (autoPick, else the true answer), so every frame is a function of t.
+// The page length is fixed whatever you pick, so later pages keep their start times.
+T.ask=p=>{
+  const e=el("div");const dark=isDark(p);
+  const opts=(p.options||[]).map(o=>typeof o==="string"?{label:o}:o),last=Math.max(0,opts.length-1);
+  const ans=clamp(Math.round(+p.answer||0),0,last);
+  let chosen=RENDER?clamp(Math.round(p.autoPick??ans),0,last):null;
+  const botBg=dark?"rgba(247,243,234,.1)":"rgba(14,37,27,.08)",botFg=dark?C.white:C.ink;
+  const RN=p.revealNumber!=null?+p.revealNumber:null;
+  const final=p.reveal!=null?String(p.reveal):RN!=null?fmt(RN)+(p.revealSuffix||""):"";
+  e.innerHTML=`<div class="askw">
+    <div class="who"><img class="av" src="${crewSrc(p.crew||DATA.crew,dark)}" alt=""><span>${esc0(p.bot||"Your agent")}</span></div>
+    <div class="bub q" style="background:${botBg};color:${botFg}"><span class="dots">&bull;&bull;&bull;</span><span class="tx"></span></div>
+    <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc0(o.label)}</button>`).join("")}</div>
+    <div class="bub me" style="background:${dark?C.mint:C.ink};color:${dark?C.ink:C.mint}"></div>
+    <div class="bub re" style="background:${botBg};color:${botFg}"><span class="dots">&bull;&bull;&bull;</span><span class="tx"></span></div>
+    <div class="rv"><div class="h3 rl">${esc(p.revealLead||"")}</div>
+      <div class="big rn" data-final="${esc0(final)}" style="font-size:150px;margin:18px 0 14px"></div>
+      <div class="p rnote">${esc(p.revealNote||"")}</div></div></div>`;
+  const $q=s=>e.querySelector(s),who=$q(".who"),qb=$q(".q"),ob=$q(".opts"),me=$q(".me"),re=$q(".re"),rn=$q(".rn");
+  const btns=[...e.querySelectorAll(".opt")];
+  btns.forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();if(chosen==null)chosen=+b.dataset.i}));
+  const reactFor=c=>{const r=c==null?(p.skip||"No answer? Fair. Here's the truth."):
+      ((opts[c]&&opts[c].reaction)||(c===ans?p.right:p.wrong)||(c===ans?"Spot on.":"Not quite."));
+    return String(r).replace(/\{you\}/g,c!=null&&opts[c]?opts[c].label:"")};
+  const Q=String(p.question||""),QT=1100,QE=QT+Math.min(2200,Q.length*26),OA=QE+250,G=OA+opts.length*110+350;
+  const longest=Math.max(reactFor(null).length,...opts.map((_,i)=>reactFor(i).length));
+  const PER=Math.min(24,2400/Math.max(1,longest)),RT=1100,RV=RT+Math.min(2400,longest*PER)+400;
+  const typed=(b,text,start,per,t)=>{const n=Math.floor(Math.max(0,t-start)/per),d=b.querySelector(".dots");
+    b.querySelector(".tx").textContent=text.slice(0,n);d.style.display=t<start?"inline":"none";d.style.opacity=.45+.55*Math.abs(Math.sin(t/220))};
+  let optH=0;
+  return{el:e,gate:G,chosen:()=>chosen,pick:i=>{if(chosen==null&&i>=0&&i<opts.length)chosen=i},
+    dur:p.duration||G+RV+(final?3600:700),done:G+RV+(final?2000:300),share:true,
+    fit(){optH=ob.scrollHeight},
+    update(t){
+      who.style.opacity=P(t,0,400);qb.style.display=t<500?"none":"block";qb.style.opacity=P(t,500,300);typed(qb,Q,QT,26,t);
+      const s=t-G,after=s>=0;
+      btns.forEach((x,i)=>{const k=outC(P(t,OA+i*110,320));x.style.opacity=k;x.style.transform=`translateY(${(1-k)*30}px)`});
+      ob.style.height=(after?lerp(optH,0,inOut(P(s,0,450))):optH)+"px";ob.style.opacity=after?1-P(s,0,300):1;
+      me.style.display=after&&chosen!=null?"block":"none";
+      if(after&&chosen!=null){me.textContent=opts[chosen].label;const k=outBack(P(s,150,420));
+        me.style.transformOrigin="right bottom";me.style.transform=`scale(${lerp(.6,1,k)})`;me.style.opacity=P(s,150,200)}
+      re.style.display=after&&s>=500?"block":"none";if(after)typed(re,reactFor(chosen),RT,PER,s);
+      const rv=$q(".rv");rv.style.display=after&&s>=RV?"block":"none";
+      if(after&&s>=RV){blurIn($q(".rl"),P(s,RV,600));const k=P(s,RV+300,1300);
+        if(RN!=null)setNum(rn,fmt(RN*outC(k))+(p.revealSuffix||""),k,t);else{setNum(rn,final,k,t);rn.style.opacity=k}
+        blurIn($q(".rnote"),P(s,RV+1700,600))}}};
+};
+
 const params=new URLSearchParams(location.search),RENDER=params.get("render")==="1",FORMAT=params.get("format")||"story";
 if(RENDER)document.body.classList.add("render");
 if(FORMAT==="feed")stage.style.setProperty("--H","1350px");
@@ -1432,14 +1526,15 @@ DATA.pages.forEach(pd=>{
   // speed: plays the whole page faster (used by the highlights cut); 1.5 means one and a half times as fast
   const PACE=+(DATA.pace||.85),spd=(+pd.speed||1)*PACE;
   if(spd!==1){const sp=spd,u=built.update.bind(built);built.update=t=>u(t*sp);built.dur=Math.round(built.dur/sp);
-    if(built.cards)built.cards=built.cards.map(c=>c/sp);if(built.done)built.done=built.done/sp}
+    if(built.cards)built.cards=built.cards.map(c=>c/sp);if(built.done)built.done=built.done/sp;if(built.gate!=null)built.gate=built.gate/sp}
   const wrap=el("div","page"+(isDark(pd)?"":" mint")+" v-"+voice);wrap.dataset.voice=voice;if(pd.numberStyle)wrap.dataset.ns=pd.numberStyle;wrap.style.setProperty("--tc",pd._tc);
   const content=el("div","content");
   if(FORMAT==="feed"){content.style.transform=`scale(${FS})`;content.style.top=`${(1350-1920)/2}px`;content.style.height="1920px";content.style.bottom="auto"}
   content.appendChild(built.el);wrap.appendChild(content);wrap.style.display="none";pagesEl.appendChild(wrap);
   pages.push({d:pd,b:built,w:wrap,start:total});total+=built.dur;
 });
-const TR=650,bgA=$("bgA"),bgB=$("bgB");if(FORMAT==="feed")[bgA,bgB].forEach(c=>c.height=225);
+const TR=650,bgA=$("bgA"),bgB=$("bgB"),amb=$("amb"),ax=amb.getContext("2d"),cnt=$("count"),sPrev=$("sPrev"),sNext=$("sNext");let WIDE=false;
+$("mark").querySelector("b").textContent=DATA.year||"";if(FORMAT==="feed")[bgA,bgB].forEach(c=>c.height=225);
 function pageAt(T0){let i=pages.length-1;while(i>0&&pages[i].start>T0)i--;return i}
 function render(T0){
   T0=clamp(T0,0,total-1);const i=pageAt(T0),pg=pages[i],t=T0-pg.start,tr=i>0?P(t,0,TR):1,e=inOut(tr);
@@ -1448,6 +1543,8 @@ function render(T0){
   if(i>0&&tr<1){const pv=pages[i-1];pv.w.style.display="block";pv.w.style.transform=`translateY(${-e*FH*.35}px)`;pv.w.style.opacity=1-e;pv.b.update(pv.b.dur-1)}
   const sp=pg.b.bgSpeed?pg.b.bgSpeed(t):1;drawBG(bgB,pg.d,T0,sp);bgB.style.opacity=e;
   if(i>0&&tr<1)drawBG(bgA,pages[i-1].d,T0);else drawBG(bgA,pg.d,T0,sp);
+  if(WIDE){ax.globalAlpha=1;ax.drawImage(bgA,0,0,amb.width,amb.height);ax.globalAlpha=e;ax.drawImage(bgB,0,0,amb.width,amb.height);
+    const c=`${String(i+1).padStart(2,"0")} / ${String(pages.length).padStart(2,"0")}`;if(cnt.textContent!==c){cnt.textContent=c;sPrev.classList.toggle("off",i===0);sNext.classList.toggle("off",i===pages.length-1)}}
   // chrome
   const dark=isDark(pg.d);stage.classList.toggle("onmint",!dark);
   const prevDark=i>0?isDark(pages[i-1].d):dark,lk=tr<1&&prevDark!==dark?e:1;
@@ -1455,10 +1552,11 @@ function render(T0){
   const pill=$("pill");if(playing&&pill.dataset.txt!==playing){pill.dataset.txt=playing;pill.querySelector("span").textContent=playing}
   pill.style.opacity=pk;pill.querySelector(".eq").innerHTML=eqBars(T0);
   $("logoInk").style.opacity=(dark?lk:1-lk)*(1-pk);$("logoPaper").style.opacity=(dark?1-lk:lk)*(1-pk);
-  $("top").style.opacity=pg.b.noChrome?(pg.d.type==="finale"?1-P(t,3200,500):0):1;$("scrim").style.opacity=$("top").style.opacity;
+  $("top").style.opacity=pg.b.noChrome?(pg.d.type==="finale"?1-P(t,3200,500):0):1;$("scrim").style.opacity=$("top").style.opacity;$("top").style.visibility=+$("top").style.opacity<.05?"hidden":"";
   const done=pg.b.done||pg.b.dur*.75,dn=P(t,done,400);
   $("bar").style.opacity=pg.b.noChrome?0:1-(RENDER?0:dn);$("bar").firstElementChild.style.width=(P(t,0,done)*100)+"%";
   $("next").style.opacity=pg.b.noChrome?0:dn;$("share").style.opacity=pg.b.share?dn:0;$("share").style.pointerEvents=pg.b.share&&dn>.5?"auto":"none";
+  if(window.__awCmd)window.__awCmd(pg.d.command?P(t,900,500)*(pg===pages[pages.length-1]?1:1-P(t,pg.b.dur-500,400)):0); // homepage: the command, only on pages that point to it (the last page keeps it, since the story stops there)
   $("badge").style.opacity=pg.b.badge?dn:0;if(pg.b.badge)$("badge").querySelector("b").textContent=pg.b.badge;
 }
 async function ready(){
@@ -1478,22 +1576,63 @@ async function ready(){
 window.__ES={ready:ready().then(()=>true),total:()=>total,seek:ms=>render(ms),
   cards:()=>{const out=[];pages.forEach((x,i)=>(x.b.cards||[x.b.dur-300]).forEach((c,k,a)=>out.push({name:`${String(i+1).padStart(2,"0")}-${x.d.type}${a.length>1?"-"+(k+1):""}`,time:x.start+Math.min(c,x.b.dur-1)})));return out},
   setCardMode:on=>stage.classList.toggle("card-mode",!!on)};
-function fit(){stage.style.transform=`scale(${Math.min(innerWidth/1080,innerHeight/FH)})`}
+function fit(){
+  // a desktop window gets room around the story; a phone gets the story edge to edge
+  const full=Math.min(innerWidth/1080,innerHeight/FH);WIDE=!RENDER&&FORMAT==="story"&&innerWidth-1080*full>=320;
+  document.body.classList.toggle("wide",WIDE);const k=WIDE?Math.min(innerWidth/1080,(innerHeight-110)/FH):full;
+  stage.style.transform=`scale(${k})`;
+  if(WIDE){const w=1080*k,gap=Math.max(28,Math.min(70,(innerWidth-w)/2-80));sPrev.style.left=(innerWidth-w)/2-gap-60+"px";sNext.style.left=(innerWidth+w)/2+gap+"px"}}
 addEventListener("resize",fit);fit();
 if(!RENDER){
-  let clock=0,last=null,paused=false,holdT=null,held=false;
-  const loop=ts=>{if(last!=null&&!paused)clock+=ts-last;last=ts;if(clock>=total-1)clock=total-1;render(clock);requestAnimationFrame(loop)};
+  let clock=0,last=null,paused=false,holdT=null,held=false,sound=()=>{};
+  const setPaused=p=>{paused=p;$("paused").style.display=p?"flex":"none";$("pause").classList.toggle("on",p);$("pause").title=p?"Play":"Pause";sound(!p)};
+  // an ask page waits at its options until you answer (or tap past it)
+  const gated=()=>{const g=pages[pageAt(clock)];return g.b.gate!=null&&g.b.chosen()==null&&clock-g.start>=g.b.gate?g:null};
+  const loop=ts=>{if(last!=null&&!paused)clock+=ts-last;last=ts;if(clock>=total-1)clock=total-1;
+    const g=gated();if(g)clock=g.start+g.b.gate;render(clock);requestAnimationFrame(loop)};
   window.__ES.ready.then(()=>requestAnimationFrame(loop));
-  const go=d=>{const i=pageAt(clock),j=clamp(i+d,0,pages.length-1);if(d<0&&clock-pages[i].start>1200)clock=pages[i].start+TR;else clock=pages[j].start};
-  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#back,#mute,#next");
-  stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;held=false;holdT=setTimeout(()=>{held=true;paused=true;$("paused").style.display="flex"},260)});
-  stage.addEventListener("pointerup",ev=>{if(ui(ev))return;clearTimeout(holdT);if(held){paused=false;$("paused").style.display="none";return}
+  // back always goes to the page before (on the first page it starts it again), like a story app
+  const go=d=>{closeShare();clock=pages[clamp(pageAt(clock)+d,0,pages.length-1)].start};
+  // ?p=N opens the story at page N (a link to one slide)
+  const startP=+new URLSearchParams(location.search).get("p");if(startP>=1&&startP<=pages.length)clock=pages[startP-1].start;
+  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#shareMenu,#back,#mute,#pause,#next,.opt,#start");
+  let swallow=false;
+  stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{held=true;setPaused(true)},260)});
+  stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){setPaused(false);return}
     const r=stage.getBoundingClientRect();go(ev.clientX-r.left<r.width*.33?-1:1)});
-  $("back").addEventListener("click",()=>go(-1));$("next").addEventListener("click",()=>go(1));
-  $("mute").addEventListener("click",()=>{$("mute").style.opacity=$("mute").style.opacity==="0.5"?"1":"0.5"});
+  $("pause").addEventListener("click",()=>{closeShare();setPaused(!paused)});
+  $("back").addEventListener("click",()=>go(-1));sPrev.addEventListener("click",()=>go(-1));sNext.addEventListener("click",()=>go(1));$("next").addEventListener("click",()=>go(1));
+  // music: browsers only allow sound after a tap or key press, so it starts on the first one
+  const music=ASSETS.music?new Audio(ASSETS.music):null;let soundOn=true,started=false,fadeT=null;
+  if(music){music.loop=true;music.preload="auto";music.volume=0}else $("mute").style.display="none";
+  const fadeTo=(v,then)=>{clearInterval(fadeT);fadeT=setInterval(()=>{const d=v-music.volume;
+    if(Math.abs(d)<.04){music.volume=v;clearInterval(fadeT);if(then)then()}else music.volume=Math.min(1,Math.max(0,music.volume+Math.sign(d)*.04))},40)};
+  sound=on=>{if(!music||!started)return;if(on&&soundOn){music.play().then(()=>fadeTo(.75)).catch(()=>{})}else fadeTo(0,()=>music.pause())};
+  const firstGesture=ev=>{if(started||(ev.target.closest&&ev.target.closest("#mute")))return;started=true;sound(!paused)};
+  addEventListener("pointerdown",firstGesture,true);addEventListener("keydown",firstGesture,true);
+  $("mute").addEventListener("click",()=>{if(!started){started=true;soundOn=true}else soundOn=!soundOn;
+    $("mute").classList.toggle("off",!soundOn);$("mute").title=soundOn?"Sound off":"Sound on";if(soundOn)sound(!paused);else if(music)fadeTo(0,()=>music.pause())});
+  // browsers block sound until the first tap, so the story waits on a "Tap to start" screen; that tap starts the
+  // music with page one. If the browser lets it play anyway (a returning visitor), the screen is skipped.
+  const gate=$("start");
+  const begin=()=>{if(!gate.classList.contains("on"))return;gate.classList.remove("on");started=true;setPaused(false)};
+  if(music){paused=true;gate.classList.add("on");music.play().then(()=>{music.pause();begin()}).catch(()=>{})}
+  gate.addEventListener("click",begin);
+  addEventListener("keydown",k=>{if(gate.classList.contains("on")){k.preventDefault();k.stopImmediatePropagation();begin()}},true);
   addEventListener("keydown",k=>{if(k.key==="ArrowRight"||k.key==="ArrowDown")go(1);if(k.key==="ArrowLeft"||k.key==="ArrowUp")go(-1);
-    if(k.key===" "){paused=!paused;$("paused").style.display=paused?"flex":"none"}});
-  $("share").addEventListener("click",async()=>{const b=$("share");try{if(navigator.share){await navigator.share({title:document.title,url:location.href});return}}catch(e){}try{await navigator.clipboard.writeText(location.href);b.textContent="Link copied"}catch(e){b.textContent="Copy the page link to share"}});
+    if(/^[1-9]$/.test(k.key)){const g=pages[pageAt(clock)];if(g.b.pick)g.b.pick(+k.key-1)}
+    if(k.key===" "){k.preventDefault();closeShare();setPaused(!paused)}});
+  // share: this slide (a link that opens at it) or the whole story. The share code after # stays in both.
+  const menu=$("shareMenu");let menuPaused=false;
+  function closeShare(){if(!menu.classList.contains("on"))return;menu.classList.remove("on");if(menuPaused){menuPaused=false;paused=false;sound(true)}}
+  // opened from disk, nobody else can open this page: share the hosted link instead (it has no slide numbers)
+  const LOCAL=location.protocol==="file:"&&DATA.shareUrl;if(LOCAL)$("shSlide").style.display="none";
+  const link=page=>{if(LOCAL)return DATA.shareUrl;const u=new URL(location.href);u.searchParams.delete("p");u.searchParams.delete("v");if(page)u.searchParams.set("p",page);return u.toString()};
+  const send=async(el,url,label)=>{try{if(navigator.share){await navigator.share({title:document.title,url});closeShare();return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(url);el.textContent="Link copied"}catch(e){el.textContent=url}setTimeout(()=>{el.textContent=label;closeShare()},1400)};
+  $("share").addEventListener("click",()=>{if(menu.classList.contains("on"))return closeShare();menu.classList.add("on");if(!paused){paused=true;menuPaused=true;sound(false)}});
+  $("shSlide").addEventListener("click",ev=>{ev.stopPropagation();send($("shSlide"),link(pageAt(clock)+1),"Share this slide")});
+  $("shAll").addEventListener("click",ev=>{ev.stopPropagation();send($("shAll"),link(0),"Share the whole story")});
 }else window.__ES.ready.then(()=>render(0));
 </script>
 </body>

@@ -170,3 +170,12 @@ The recording ends before Spotify's ending, so ES closes its own way: the year's
 | finale | 7.6 s |
 
 A full story of 15 to 18 pages runs about 2 minutes, the same length as Spotify's.
+
+## ask (interactive question)
+
+**What it does in the story:** turns a number into a game. Before a big reveal, the story asks the viewer to guess, to be honest about a habit, or to pick between their own models. The next page is the answer.
+
+**On screen:** the acorn's name at the top left, then the question typing itself out in Geist Mono inside a soft bubble. Two to four answer pills slide up. The story pauses here until the viewer taps one (or taps past it). The chosen pill pops in as the viewer's own bubble on the right, the acorn types a reaction written for that choice, and then, if the page has a reveal, the real number counts up below.
+
+**Rules:** every option comes from a fact. Wrong guesses are ballparks a factor of ten apart and are never stated as facts. Honest questions are bucketed from the fact sheet (stop presses per prompt, share of polite prompts). Ask pages stay out of the video; the cards show the auto-answered state.
+

@@ -8,11 +8,21 @@ AgentWrapped reads Claude Code and Codex logs locally, and can include a Cursor 
 
 ## Quick start
 
-Use Python 3.11 or newer. Collection, analysis and HTML generation use only the standard library:
+One command, with Node and Python 3.11 or newer (both come with most Macs):
 
 ```sh
-python3 scripts/make_wrapped.py --name "Your name" --tz America/New_York --no-render
+npx github:esconsulting-io/AgentWrapped --name "Your name"
 ```
+
+Anyone with access to this repository can run that; once the package is published it becomes `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
+
+```sh
+python3 scripts/make_wrapped.py --name "Your name" --no-render --open
+```
+
+Collection, analysis and HTML generation use only the Python standard library. That reads your agent logs, builds the story and opens it in your browser, in a few seconds and with nothing to install. The story is interactive: it stops to ask you things ("How many tokens do you think you went through?", "Be honest. How often do you hit stop?") and the next page shows what your logs say. `--no-questions` leaves those pages out.
+
+The small captions under each fact ("Give or take a plot twist.") are written fresh by our model, so no two stories read the same. While the story is built, those captions and the facts already on the same page are sent to the AgentWrapped voice server; nothing else is. Numbers, names and headlines always come from your logs and are never rewritten, and every line that comes back is checked (no new numbers, no money, no links, length limits) before it is used. If the server can't be reached, the fixed captions stay. `--no-voice` keeps them and sends nothing. On a wide screen the story plays in the middle of the window, lit by its own colors, with arrow and keyboard controls beside it.
 
 To render videos and cards, install FFmpeg through your platform's package manager, then:
 
@@ -51,7 +61,7 @@ python scripts/make_wrapped.py --rebuild --hours-per-week 55
 
 # Collection and HTML only, or cards without a video.
 python scripts/make_wrapped.py --no-render
-python scripts/make_wrapped.py --no-video --no-music --no-partners
+python scripts/make_wrapped.py --no-video --no-music
 ```
 
 `--year`, `--tz` and `--out` select the reporting period, time zone and output directory. The default year is the current year; the default time zone uses the machine's IANA zone when available, otherwise `TZ` or UTC. For a name change, recollect with `--name` so the story and share code stay consistent.
@@ -60,6 +70,27 @@ Cursor browser export is **opt-in** through `--cursor-browser`. It opens cursor.
 
 `--remember` opts into the collector's local `~/.es-wrapped` token ledger. The main command disables that ledger by default. The standalone `wrapped_local.py` collector retains its legacy defaults; pass `--no-remember` when invoking it directly if you do not want a ledger.
 
+## Sharing
+
+Every run prints a share code (`W26.…`): a first name and about 20 numbers, nothing else. `python3 scripts/wrapped_local.py decode <code>` shows all of it.
+
+`python3 scripts/build_story.py --web out/share/index.html` builds a static share player: one HTML file that can be hosted anywhere. A share link is that page with the code after `#`, for example `https://<host>/#W26.…`. Browsers never send the part after `#` to the server. The player builds a shorter public story from the code and asks whoever opens it to guess ("Guess how many tokens Sam went through"). Every run prints your hosted link on https://wrapped.esconsulting.io/ and the story's Share button hands it out (from a hosted page, Share also offers a link to the current slide, `?p=N`). Pass `--share-url https://<host>/` (or set `AGENTWRAPPED_SHARE_URL`) to use another host, or `--share-url ''` for no link. With no code after `#`, the player plays a short homepage story that shows a new visitor the command.
+
+When the player is served over HTTP, it asks `/api/voice` on the same host (or `window.AGENTWRAPPED_VOICE_URL`) to write its captions, sending the captions and the public numbers on each page. That is the one time the host sees a shared story's numbers, and the server keeps no copy beyond an in-memory cache. If the API doesn't answer within 8 seconds, the fixed captions stay.
+
+### Voice server
+
+`server/voice_server.py` writes the captions with our model. The API key stays on the server.
+
+```sh
+python -m pip install -r server/requirements.txt
+ANTHROPIC_API_KEY=... python server/voice_server.py --port 8787 --static out/share
+```
+
+`POST /api/voice` takes the caption slots built by `scripts/voice.py` and returns checked lines. Requests are trimmed to known fields and capped in size, each address is rate-limited, and identical stories are answered from an in-memory cache. It logs nothing unless `AGENTWRAPPED_LOG=1`, and then only counts. `AGENTWRAPPED_MODEL` picks the model (default `claude-opus-5-5`). Point builds at it with `--voice-url` or `AGENTWRAPPED_VOICE_URL`; once it is hosted, set `DEFAULT_VOICE_URL` in `scripts/make_wrapped.py` so every run uses it.
+
+Because the code lives in the fragment, link previews on LinkedIn and elsewhere show the page's generic card, not the person's numbers; a personal preview card would need a server.
+
 ## Counting and privacy
 
 - Codex's cumulative database totals include inherited fork history. They are checked against cumulative session snapshots; only deduplicated events contribute usage. Database-only totals with an unknown inheritance baseline are excluded and noted.
@@ -67,7 +98,7 @@ Cursor browser export is **opt-in** through `--cursor-browser`. It opens cursor.
 - Some deleted Claude history is approximated from its local ledger. Cursor exports may cover a smaller date range. Read the fact sheet's coverage and notes before sharing.
 - A weekly-hours override is recorded as a user-provided estimate. It does not rewrite the underlying log estimate or infer a new annual total.
 - Prompt text is read locally to compute counts. Request summaries contain counts, timestamps and salted word hashes. Generated reports still contain personal usage patterns and local source paths; review them before sharing.
-- Nothing in these scripts uploads your logs or reports. `--cursor-browser` requests your CSV from Cursor, and `github_stats.py` is an optional separate GitHub reader. Installing rendering dependencies downloads packages and Chromium.
+- Nothing in these scripts uploads your logs or reports. The one thing sent is the story's captions and the public facts on the same pages, to the voice server, to write new captions (`--no-voice` turns it off). `--cursor-browser` requests your CSV from Cursor, and `github_stats.py` is an optional separate GitHub reader. Installing rendering dependencies downloads packages and Chromium.
 
 Do not commit raw logs, exports, tokens, personal reports or real usage fixtures. See [SECURITY.md](SECURITY.md).
 
