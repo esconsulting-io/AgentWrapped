@@ -56,7 +56,7 @@ class PipelineTests(unittest.TestCase):
             env.update(HOME=tmp, CODEX_HOME=str(codex), CLAUDE_CONFIG_DIR=str(home / '.claude'),
                        PYTHONDONTWRITEBYTECODE='1')
             out = home / 'report'
-            cmd = [sys.executable, str(ROOT / 'scripts/make_wrapped.py'), '--out', str(out), '--no-render']
+            cmd = [sys.executable, str(ROOT / 'scripts/make_wrapped.py'), '--out', str(out), '--no-render', '--no-voice']
             result = subprocess.run(cmd + ['--name', 'Taylor', '--year', '2026', '--tz', 'UTC', '--hours-per-week', '55'],
                                     env=env, cwd=tmp, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -55,11 +55,12 @@ body{display:flex;align-items:center;justify-content:center;font-family:"Geist",
 #scrim{position:absolute;left:0;right:0;top:0;height:300px;z-index:29;pointer-events:none;background:linear-gradient(180deg,rgba(14,37,27,.82) 0%,rgba(14,37,27,.6) 45%,rgba(14,37,27,0) 100%)}
 #stage.onmint #scrim{background:linear-gradient(180deg,rgba(204,246,100,.85) 0%,rgba(204,246,100,.6) 45%,rgba(204,246,100,0) 100%)}
 .cbtn{position:absolute;top:66px;width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;color:var(--white);pointer-events:auto;cursor:pointer}
-#back{left:46px}#mute{right:46px}
-body.render #back,body.render #mute{display:none}
+#back{left:46px}#mute{right:46px}#pause{right:146px}
+#pause .play,#pause.on .bars{display:none}#pause.on .play{display:inline}
+body.render #back,body.render #mute,body.render #pause{display:none}
 #stage.onmint .cbtn{background:rgba(14,37,27,.12);color:var(--ink)}
 #logoInk,#logoPaper{position:absolute;left:50%;top:82px;height:52px;transform:translateX(-50%)}
-#pill{position:absolute;left:50%;top:68px;transform:translateX(-50%);max-width:620px;height:80px;padding:0 34px 0 26px;border-radius:40px;background:rgba(0,0,0,.32);color:var(--white);display:flex;align-items:center;gap:16px;font-size:28px;font-weight:650;white-space:nowrap;opacity:0}
+#pill{position:absolute;left:50%;top:68px;transform:translateX(-50%);max-width:520px;height:80px;padding:0 34px 0 26px;border-radius:40px;background:rgba(0,0,0,.32);color:var(--white);display:flex;align-items:center;gap:16px;font-size:28px;font-weight:650;white-space:nowrap;opacity:0}
 #pill span{overflow:hidden;text-overflow:ellipsis}
 #stage.onmint #pill{background:rgba(14,37,27,.12);color:var(--ink)}
 .eq{display:flex;align-items:flex-end;gap:4px;height:26px;flex:none}.eq i{width:5px;background:currentColor;border-radius:2px}
@@ -152,6 +153,7 @@ body.render #back,body.render #mute{display:none}
     <div class="cbtn" id="back" title="Back"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
     <img id="logoInk" alt="ES Consulting"><img id="logoPaper" alt="ES Consulting">
     <div id="pill"><div class="eq"><i></i><i></i><i></i></div><span></span></div>
+    <div class="cbtn" id="pause" title="Pause"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><g class="bars"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></g><path class="play" d="M7.5 4.8v14.4a1 1 0 001.5.86l11.2-7.2a1 1 0 000-1.72L9 3.94a1 1 0 00-1.5.86z"/></svg></div>
     <div class="cbtn" id="mute" title="Sound off"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 010 5"/><path d="M18 7a7 7 0 010 10"/><path class="x" d="M3.5 3.5l17 17"/></svg></div>
   </div>
   <div id="bottom">
@@ -1578,6 +1580,7 @@ function fit(){
 addEventListener("resize",fit);fit();
 if(!RENDER){
   let clock=0,last=null,paused=false,holdT=null,held=false,sound=()=>{};
+  const setPaused=p=>{paused=p;$("paused").style.display=p?"flex":"none";$("pause").classList.toggle("on",p);$("pause").title=p?"Play":"Pause";sound(!p)};
   // an ask page waits at its options until you answer (or tap past it)
   const gated=()=>{const g=pages[pageAt(clock)];return g.b.gate!=null&&g.b.chosen()==null&&clock-g.start>=g.b.gate?g:null};
   const loop=ts=>{if(last!=null&&!paused)clock+=ts-last;last=ts;if(clock>=total-1)clock=total-1;
@@ -1587,11 +1590,12 @@ if(!RENDER){
   const go=d=>{closeShare();clock=pages[clamp(pageAt(clock)+d,0,pages.length-1)].start};
   // ?p=N opens the story at page N (a link to one slide)
   const startP=+new URLSearchParams(location.search).get("p");if(startP>=1&&startP<=pages.length)clock=pages[startP-1].start;
-  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#shareMenu,#back,#mute,#next,.opt");
+  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#shareMenu,#back,#mute,#pause,#next,.opt");
   let swallow=false;
-  stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{held=true;paused=true;$("paused").style.display="flex";sound(false)},260)});
-  stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){paused=false;$("paused").style.display="none";sound(true);return}
+  stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{held=true;setPaused(true)},260)});
+  stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){setPaused(false);return}
     const r=stage.getBoundingClientRect();go(ev.clientX-r.left<r.width*.33?-1:1)});
+  $("pause").addEventListener("click",()=>{closeShare();setPaused(!paused)});
   $("back").addEventListener("click",()=>go(-1));sPrev.addEventListener("click",()=>go(-1));sNext.addEventListener("click",()=>go(1));$("next").addEventListener("click",()=>go(1));
   // music: browsers only allow sound after a tap or key press, so it starts on the first one
   const music=ASSETS.music?new Audio(ASSETS.music):null;let soundOn=true,started=false,fadeT=null;
@@ -1605,7 +1609,7 @@ if(!RENDER){
     $("mute").classList.toggle("off",!soundOn);$("mute").title=soundOn?"Sound off":"Sound on";if(soundOn)sound(!paused);else if(music)fadeTo(0,()=>music.pause())});
   addEventListener("keydown",k=>{if(k.key==="ArrowRight"||k.key==="ArrowDown")go(1);if(k.key==="ArrowLeft"||k.key==="ArrowUp")go(-1);
     if(/^[1-9]$/.test(k.key)){const g=pages[pageAt(clock)];if(g.b.pick)g.b.pick(+k.key-1)}
-    if(k.key===" "){paused=!paused;$("paused").style.display=paused?"flex":"none";sound(!paused)}});
+    if(k.key===" "){k.preventDefault();closeShare();setPaused(!paused)}});
   // share: this slide (a link that opens at it) or the whole story. The share code after # stays in both.
   const menu=$("shareMenu");let menuPaused=false;
   function closeShare(){if(!menu.classList.contains("on"))return;menu.classList.remove("on");if(menuPaused){menuPaused=false;paused=false;sound(true)}}

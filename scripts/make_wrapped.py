@@ -125,20 +125,17 @@ def assemble_story(ai, local, local_facts, name, partners=False):
         habits.append(dict(type='bigNumber', number=score['value'], setup='How AI-pilled are you?',
             unit='out of 100', setupSub=score['display'], bg='rich', _fact='pilled'))
     index = next((i for i, p in enumerate(story['pages']) if p['type'] == 'marquee'), len(story['pages']) - 2)
-    # Management style (how you work with agents) replaces model personality: agent logs are mostly cached
-    # context, so the token-based personality picks The Reader for nearly everyone.
+    # Two reveals: model personality closes the AI chapter (how you use models), management style closes the agents
+    # chapter (how you work with agents). The agents chapter goes right after the personality reveal.
     style = [copy.deepcopy(p) for p in local['pages'] if ready(p) and p['type'] in ('marquee', 'crewReveal')]
+    reveal = next((i for i, p in enumerate(story['pages']) if i >= index and p['type'] == 'crewReveal'), None)
+    if reveal is not None:
+        index = reveal + 1
     if len(style) == 2:
-        story['pages'] = [p for i, p in enumerate(story['pages'])
-                          if not (i >= index and p['type'] in ('marquee', 'crewReveal'))]
-        title = style[1].get('title', '')
-        for page in story['pages']:
-            for stat in page.get('stats', []) if page['type'] == 'summary' else []:
-                if stat.get('label') == 'Model personality':
-                    stat.update(label='Management style', value=title)
-            if page['type'] == 'summary':
-                page['crew'] = style[1].get('crew', page.get('crew'))
         habits += style
+        for page in story['pages']:
+            if page['type'] == 'summary':
+                page.setdefault('stats', []).append({'label': 'Management style', 'value': style[1].get('title', '')})
     story['pages'][index:index] = habits + ([{'type': 'partners'}] if partners else [])
     for prev, cur in zip(story['pages'], story['pages'][1:]):
         if prev.get('theme') == cur.get('theme') == 'mint':
