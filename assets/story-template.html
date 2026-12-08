@@ -1547,11 +1547,11 @@ function render(T0){
   const pill=$("pill");if(playing&&pill.dataset.txt!==playing){pill.dataset.txt=playing;pill.querySelector("span").textContent=playing}
   pill.style.opacity=pk;pill.querySelector(".eq").innerHTML=eqBars(T0);
   $("logoInk").style.opacity=(dark?lk:1-lk)*(1-pk);$("logoPaper").style.opacity=(dark?1-lk:lk)*(1-pk);
-  $("top").style.opacity=pg.b.noChrome?(pg.d.type==="finale"?1-P(t,3200,500):0):1;$("scrim").style.opacity=$("top").style.opacity;
+  $("top").style.opacity=pg.b.noChrome?(pg.d.type==="finale"?1-P(t,3200,500):0):1;$("scrim").style.opacity=$("top").style.opacity;$("top").style.visibility=+$("top").style.opacity<.05?"hidden":"";
   const done=pg.b.done||pg.b.dur*.75,dn=P(t,done,400);
   $("bar").style.opacity=pg.b.noChrome?0:1-(RENDER?0:dn);$("bar").firstElementChild.style.width=(P(t,0,done)*100)+"%";
   $("next").style.opacity=pg.b.noChrome?0:dn;$("share").style.opacity=pg.b.share?dn:0;$("share").style.pointerEvents=pg.b.share&&dn>.5?"auto":"none";
-  if(window.__awCmd)window.__awCmd(pg.d.command?P(t,900,500)*(1-P(t,pg.b.dur-500,400)):0); // homepage: the command, only on pages that point to it
+  if(window.__awCmd)window.__awCmd(pg.d.command?P(t,900,500)*(pg===pages[pages.length-1]?1:1-P(t,pg.b.dur-500,400)):0); // homepage: the command, only on pages that point to it (the last page keeps it, since the story stops there)
   $("badge").style.opacity=pg.b.badge?dn:0;if(pg.b.badge)$("badge").querySelector("b").textContent=pg.b.badge;
 }
 async function ready(){
