@@ -14,7 +14,13 @@ One command, with Node and Python 3.11 or newer (both come with most Macs):
 npx github:esconsulting-io/AgentWrapped --name "Your name"
 ```
 
-Anyone with access to this repository can run that; once the package is published it becomes `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
+Not a terminal person? Give this sentence to an agent that runs on your computer (Claude Code, including the Code tab in the Claude desktop app, Codex or Cursor). A web chat can't read your local logs. The agent runs the same command and installs anything missing:
+
+```text
+Make my AgentWrapped: run npx github:esconsulting-io/AgentWrapped --name "Your name" on this computer. If it fails, install what it needs (like Python 3.11 or a GitHub sign-in) and run it again, then open the story it makes.
+```
+
+The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Anyone with access to this repository can run them; once the package is published it becomes `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
 
 ```sh
 python3 scripts/make_wrapped.py --name "Your name" --no-render --open

@@ -73,7 +73,11 @@
   }
 
   // The homepage (no share code after #): a short story that tells a new visitor how to get theirs.
-  const COMMAND = 'npx github:esconsulting-io/AgentWrapped --name "First name"';
+  // Two ways to start: the command for a terminal, or one sentence for an agent on the same computer
+  // (Claude Code, Codex, Cursor). The sentence carries the exact command, so the agent runs what the page shows.
+  const cleanName = n => (n || "").replace(/["$`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped --name "${cleanName(n) || "First name"}"`;
+  const PROMPT = n => `Make my AgentWrapped: run ${COMMAND(n)} on this computer. If it fails, install what it needs (like Python 3.11 or a GitHub sign-in) and run it again, then open the story it makes.`;
   const LANDING = { year: new Date().getFullYear(), company: "ES Consulting", crew: "lead", landing: true, pages: [
     { type: "intro", headline: "AgentWrapped", sub: "Your year with coding agents. Told like a story.", bg: "bands" },
     { type: "ask", kind: "pick", question: "Quick one. How many tokens do you think you burned this year?", bg: "calm",
@@ -82,37 +86,66 @@
                 { label: "Please don't tell me", reaction: "Too late. Your agents kept receipts." }] },
     { type: "statement", line: "Your agents kept *receipts*", sub: "Every token, every stop, every late-night session. It's all in the logs on your computer.", bg: "swoosh" },
     { type: "marquee", phraseStyle: "clean", phrases: ["Your busiest day", "Your longest leash", "Your management style"], line: "We turn them into...", bg: "calm" },
-    { type: "statement", theme: "mint", line: "Step one: open a terminal", sub: "Paste this command. You need Node and Python.", bg: "corner", command: true, duration: 7000 },
+    { type: "statement", theme: "mint", line: "Step one: copy one line", sub: "Give it to Claude Code, Codex or Cursor on your computer. Or paste the command in a terminal.", bg: "corner", command: true, duration: 9000 },
     { type: "statement", line: "Step two: watch it *build*", sub: "It reads your Claude Code, Codex and Cursor logs on your machine. Nothing is uploaded.", bg: "swoosh" },
     { type: "statement", line: "Step three: send the *link*", sub: "Your story plays right here. The link holds a first name and a few numbers. That's it.", bg: "bands" },
     { type: "crewReveal", crew: "lead", label: "Six management styles", title: "Which one are you?",
       why: "Supervisor, Delegator, Night Shift, Diplomat, Minimalist or Novelist. Your logs already know.", bg: "glow" },
-    { type: "finale", line: "Get yours", sub: "Copy the command and run it.", bg: "bands", numbers: ["Tokens", "Streaks", "Leash", "Style"], command: true }] };
+    { type: "finale", line: "Get yours", sub: "Run the command, or ask your agent to.", bg: "bands", numbers: ["Tokens", "Streaks", "Leash", "Style"], command: true }] };
 
-  // the command, shown by the player on the pages marked command: true, one tap to copy
+  // the command box, shown by the player on the pages marked command: true: pick terminal or agent, add a first name, one tap to copy
   function commandDock() {
     const d = document.createElement("div");
     d.id = "awcmd";
-    d.innerHTML = '<code></code><button type="button">Copy</button>';
-    d.querySelector("code").textContent = COMMAND;
+    d.innerHTML = '<div class="seg"><button type="button" data-m="ask" class="on">Ask your agent</button><button type="button" data-m="cmd">Terminal</button><i></i></div>' +
+      '<input type="text" maxlength="30" placeholder="Your first name" aria-label="Your first name" autocomplete="given-name">' +
+      '<p class="txt"></p><button type="button" class="copy">Copy</button>';
     const css = document.createElement("style");
-    css.textContent = "#awcmd{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:60;display:flex;opacity:0;pointer-events:none;align-items:center;gap:10px;" +
-      "max-width:calc(100vw - 24px);background:#0E251B;border:1px solid rgba(204,246,100,.35);border-radius:999px;padding:7px 7px 7px 18px;" +
-      "box-shadow:0 10px 40px rgba(0,0,0,.45);font:500 13px 'Geist Mono',ui-monospace,monospace;color:#CCF664}" +
-      "#awcmd code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit}" +
-      "#awcmd button{flex:none;border:0;border-radius:999px;background:#CCF664;color:#0E251B;font:700 13px Geist,system-ui,sans-serif;padding:9px 16px;cursor:pointer}" +
-      "body.wide #awcmd{bottom:22%}body:not(.wide) #awcmd{bottom:30%;border-radius:22px;width:calc(100vw - 40px)}body:not(.wide) #awcmd code{white-space:normal;line-height:1.45}";
+    css.textContent = "#awcmd{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:12px;opacity:0;pointer-events:none;" +
+      "width:min(420px,calc(100vw - 40px));box-sizing:border-box;padding:14px;border-radius:28px;background:rgba(14,37,27,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);" +
+      "box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 0 0 1px rgba(204,246,100,.18);font-family:Geist,system-ui,sans-serif;color:#F4F1E8;text-align:left}" +
+      "#awcmd *{box-sizing:border-box;margin:0}" +
+      "#awcmd .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(204,246,100,.1)}" +
+      "#awcmd .seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#CCF664;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}" +
+      "#awcmd .seg.cmd i{transform:translateX(100%)}" +
+      "#awcmd .seg button{position:relative;z-index:1;border:0;background:none;padding:9px 0;border-radius:999px;font:600 13px Geist,system-ui,sans-serif;letter-spacing:.01em;color:rgba(204,246,100,.75);cursor:pointer;transition:color .25s}" +
+      "#awcmd .seg button.on{color:#0E251B}" +
+      "#awcmd input{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(204,246,100,.3);border-radius:0;color:#fff;font:600 17px Geist,system-ui,sans-serif;padding:6px 4px 8px;outline:none;transition:border-color .2s}" +
+      "#awcmd input:focus{border-color:#CCF664}#awcmd input::placeholder{color:rgba(244,241,232,.4);font-weight:500}" +
+      "#awcmd .txt{padding:0 4px;font:500 14px/1.5 Geist,system-ui,sans-serif;color:rgba(244,241,232,.9);overflow-wrap:anywhere}" +
+      "#awcmd .txt b{font:500 12.5px/1.5 'Geist Mono',ui-monospace,monospace;color:#CCF664}" +
+      "#awcmd.cmd .txt{font:500 13px/1.5 'Geist Mono',ui-monospace,monospace;color:#CCF664}" +
+      "#awcmd .copy{width:100%;border:0;border-radius:999px;background:#CCF664;color:#0E251B;font:700 15px Geist,system-ui,sans-serif;padding:13px;cursor:pointer;transition:transform .15s}" +
+      "#awcmd .copy:active{transform:scale(.97)}" +
+      "body:not(.wide) #awcmd{bottom:9%;gap:9px;padding:11px}body:not(.wide) #awcmd .seg button{padding:7px 0}body:not(.wide) #awcmd input{font-size:15px;padding:4px 4px 6px}" +
+      "body:not(.wide) #awcmd .txt{font-size:13px;line-height:1.42}body:not(.wide) #awcmd .copy{padding:11px}";
     document.head.appendChild(css);
-    const b = d.querySelector("button");
-    b.addEventListener("click", async ev => {
+    const txt = d.querySelector(".txt"), input = d.querySelector("input"), copy = d.querySelector(".copy"), seg = d.querySelector(".seg"), tabs = [...seg.querySelectorAll("button")];
+    let mode = "ask";
+    try { input.value = localStorage.getItem("aw-name") || ""; } catch (e) { /* private mode */ }
+    const text = () => (mode === "ask" ? PROMPT : COMMAND)(input.value);
+    const show = () => {
+      d.classList.toggle("cmd", mode === "cmd"); seg.classList.toggle("cmd", mode === "cmd");
+      if (mode === "cmd") { txt.textContent = COMMAND(input.value); return; }
+      // the sentence reads as prose, with the command inside it set in code type
+      const c = COMMAND(input.value), p = PROMPT(input.value), i = p.indexOf(c);
+      txt.textContent = "";
+      txt.append(p.slice(0, i)); const b = document.createElement("b"); b.textContent = c; txt.append(b, p.slice(i + c.length));
+    };
+    tabs.forEach(t => t.addEventListener("click", ev => { ev.stopPropagation(); mode = t.dataset.m; tabs.forEach(x => x.classList.toggle("on", x === t)); show(); }));
+    input.addEventListener("input", () => { show(); try { localStorage.setItem("aw-name", cleanName(input.value)); } catch (e) { /* private mode */ } });
+    // typing a name must not pause or skip the story
+    input.addEventListener("keydown", ev => { ev.stopPropagation(); if (ev.key === "Enter") input.blur(); });
+    copy.addEventListener("click", async ev => {
       ev.stopPropagation();
-      try { await navigator.clipboard.writeText(COMMAND); b.textContent = "Copied"; } catch (e) { b.textContent = "Select it"; }
+      try { await navigator.clipboard.writeText(text()); copy.textContent = mode === "ask" ? "Copied. Paste it to your agent" : "Copied. Paste it in a terminal"; } catch (e) { copy.textContent = "Select it"; }
       try { localStorage.setItem("aw-copied", "1"); } catch (e) { /* private mode */ }
-      setTimeout(() => { b.textContent = "Copy"; }, 1600);
+      setTimeout(() => { copy.textContent = "Copy"; }, 2200);
     });
-    ["pointerdown", "pointerup"].forEach(t => d.addEventListener(t, ev => ev.stopPropagation()));
+    ["pointerdown", "pointerup", "click"].forEach(t => d.addEventListener(t, ev => ev.stopPropagation()));
+    show();
     document.body.appendChild(d);
-    window.__awCmd = k => { d.style.opacity = k; d.style.pointerEvents = k > .5 ? "auto" : "none"; };
+    window.__awCmd = k => { d.style.opacity = k; d.style.pointerEvents = k > .5 ? "auto" : "none"; if (k < .5 && document.activeElement === input) input.blur(); };
   }
 
   async function decode(code) {
