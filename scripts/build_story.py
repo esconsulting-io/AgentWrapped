@@ -93,6 +93,20 @@ def inline_images(obj, base: Path, problems: list):
             inline_images(v, base, problems)
 
 
+def remove_retired_content(story):
+    """Clean up saved reports that still contain cache and management-style slides."""
+    pages = []
+    for page in story["pages"]:
+        if page.get("_fact") in ("cache_share", "style"):
+            continue
+        if page.get("type") == "marquee" and page.get("line") == "Your management style is...":
+            continue
+        if page.get("type") == "summary" and page.get("stats"):
+            page["stats"] = [stat for stat in page["stats"] if stat.get("label") != "Management style"]
+        pages.append(page)
+    story["pages"] = pages
+
+
 # The highlights cut for the video: about 90 seconds. Page type -> playback speed. Only the first page of each
 # type is kept (the token bigNumber, not the commits one). The full story and the share cards keep every page.
 HIGHLIGHTS = [("intro", 1.6), ("bigNumber", 1.25), ("hours", 1.0), ("heatmap", 1.35), ("weekend", 1.2),
@@ -145,6 +159,8 @@ def main():
         sys.exit(1)
     src, out = Path(args[0]), Path(args[1])
     data = json.loads(src.read_text(encoding="utf-8"))
+    if "pages" in data:
+        remove_retired_content(data)
     if "--highlights" in sys.argv:
         data = highlights(data)
     problems, warnings = [], []

@@ -14,6 +14,7 @@ import shutil
 import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_story import remove_retired_content  # noqa: E402
 import questions  # noqa: E402
 from report_timezone import report_timezone  # noqa: E402
 import voice  # noqa: E402
@@ -132,17 +133,10 @@ def assemble_story(ai, local, local_facts, name, partners=False):
         habits.append(dict(type='bigNumber', number=score['value'], setup='How AI-pilled are you?',
             unit='out of 100', setupSub=score['display'], bg='rich', _fact='pilled'))
     index = next((i for i, p in enumerate(story['pages']) if p['type'] == 'marquee'), len(story['pages']) - 2)
-    # Two reveals: model personality closes the AI chapter (how you use models), management style closes the agents
-    # chapter (how you work with agents). The agents chapter goes right after the personality reveal.
-    style = [copy.deepcopy(p) for p in local['pages'] if ready(p) and p['type'] in ('marquee', 'crewReveal')]
+    # The agents chapter follows the model personality reveal.
     reveal = next((i for i, p in enumerate(story['pages']) if i >= index and p['type'] == 'crewReveal'), None)
     if reveal is not None:
         index = reveal + 1
-    if len(style) == 2:
-        habits += style
-        for page in story['pages']:
-            if page['type'] == 'summary':
-                page.setdefault('stats', []).append({'label': 'Management style', 'value': style[1].get('title', '')})
     story['pages'][index:index] = habits + ([{'type': 'partners'}] if partners else [])
     for prev, cur in zip(story['pages'], story['pages'][1:]):
         if prev.get('theme') == cur.get('theme') == 'mint':
@@ -182,6 +176,8 @@ def main(argv=None):
         ai_facts = read_json(out / 'ai/facts.json')
         if args.name:
             raise SystemExit('For a name change, recollect with --name; --rebuild preserves the saved story and share-code identity.')
+        remove_retired_content(story)
+        ai_facts['facts'].pop('cache_share', None)
     else:
         collect = [sys.executable, HERE / 'wrapped_local.py', 'collect', '--year', args.year,
                    '--tz', args.tz, '--out', out / 'local']

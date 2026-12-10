@@ -1155,16 +1155,6 @@ def collect(a):
             w, n = S.short.most_common(1)[0]
             pages.append({"type": "reveal", "question": "What did you type most?", "questionSub": "Brace yourself.", "answerLead": "Your most sent prompt",
                           "answer": w, "answerStyle": "quote", "answerNote": f"Sent {n:,} times" + (tail_p[:-1] if tail_p else "") + ". Say less.", "bg": "glow", "_fact": "short"})
-        title, crew = STYLES[style]
-        lines = {"supervisor": [f"You stepped in every {np_t / max(ix, 1):.0f} prompts", "Nothing ships without your say", "Eyes on every diff"],
-                 "delegator": [f"{leash:,} tool calls on one instruction", f"{S.c['subagents']:,} subagents sent out", "You hand it off and walk away"],
-                 "nightshift": [f"{night / np_:.0%} of your prompts came after 10 PM", "The agents kept your hours", "Sleep is for the cache"],
-                 "diplomat": [f"{S.c['please']:,} pleases, {S.c['thanks']:,} thank yous", "Manners cost nothing", "The agents like working for you"],
-                 "minimalist": [f"{shortshare:.0%} of your prompts were three words or fewer", "Why say more?", "Continue. Yes. Ship it."],
-                 "novelist": [f"Your typical prompt ran {med:.0f} words", "Context first, questions later", "You never left them guessing"]}[style]
-        pages.append({"type": "marquee", "phraseStyle": "clean", "phrases": lines, "line": "Your management style is...", "bg": "calm"})
-        pages.append({"type": "crewReveal", "crew": crew, "label": "Your management style", "title": title, "why": lines[0] + ". " + lines[2] + ".", "bg": "glow", "_fact": "style"})
-
     if pscore is not None:
         detail = f"A pace of {human(pace * 365)} tokens a year, active {active_share:.0%} of covered days"
         if monthly_subagents:

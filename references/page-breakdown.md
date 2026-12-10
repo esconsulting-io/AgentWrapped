@@ -44,7 +44,7 @@ ES: the ES emblem in Mint with a soft glow (never rotated or recolored), which s
 
 Spotify: a slowly spinning globe made of blurred green and blue. It dims behind the text. The number (255,002,571) ticks upward and never stops, with "people have opened their Wrapped." and "You're next." under it, all in violet.
 
-ES: a spinning globe made of dots (generic, with continents from a noise pattern) in Forest and Mint. It dims, and the number counts in and keeps ticking.
+ES: the number counts in between the bands and keeps ticking as its caption appears.
 
 ### 2.4 Moment (`moment`), 0:44 to 0:51
 
@@ -153,7 +153,7 @@ The recording ends before Spotify's ending, so ES closes its own way: the year's
 |---|---|
 | loader | 4.2 s |
 | intro | 5.2 s |
-| counter | 6 s |
+| counter | 4.4 s |
 | moment | 7.8 s |
 | bigNumber | 9.2 s |
 | reveal | 8 s |

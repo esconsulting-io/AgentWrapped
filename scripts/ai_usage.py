@@ -405,9 +405,6 @@ def main():
         fact("read_write_ratio", "Tokens read per token written", round(ratio, 1), f"{ratio:.0f} to 1", "Input tokens (including cached) divided by output tokens", "reveal")
     else:
         missing.append("Read to write ratio: one export only gives total tokens, not input and output.")
-    cr = sum(r["cache_read"] for r in rows)
-    if cr and inp:
-        fact("cache_share", "Input served from cache", round(cr / inp, 3), f"{cr/inp:.0%}", "Cached input tokens divided by all input tokens", "statement")
     rs = sum(r["reasoning"] for r in rows)
     if rs and outp:
         fact("reasoning_share", "Output spent reasoning", round(rs / outp, 3), f"{rs/outp:.0%}", "Reasoning tokens divided by output tokens (only providers that report them)", "statement")
@@ -682,8 +679,7 @@ def main():
         lp = T["longest_prompt"]
         pages.append({"type": "reveal", "question": "How long was your longest prompt?", "questionSub": "Get comfortable.", "answerLead": "One prompt was",
                       "answer": f"{lp['value']:,.0f}", "answerNote": f"tokens long. That's about {human(lp['value']*0.75/300)} pages.", "bg": "low", "_fact": "longest_prompt"})
-    for k, line, sub in (("cache_share", "{d} of your input came from the cache", "Recycling, but for prompts."),
-                         ("night_share", "{d} of your tokens were used after 10 PM", "The models never sleep. Apparently, neither do you."),
+    for k, line, sub in (("night_share", "{d} of your tokens were used after 10 PM", "The models never sleep. Apparently, neither do you."),
                          ("reasoning_share", "{d} of model output was thinking", "Show your work, they said.")):
         if k in T:
             pages.append({"type": "statement", "line": line.format(d=T[k]["display"]), "sub": sub, "bg": "corner", "_fact": k})
