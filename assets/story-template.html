@@ -66,8 +66,8 @@ body.render #back,body.render #mute,body.render #pause{display:none}
 #pill span{overflow:hidden;text-overflow:ellipsis}
 #stage.onmint #pill{background:rgba(14,37,27,.12);color:var(--ink)}
 .eq{display:flex;align-items:flex-end;gap:4px;height:26px;flex:none}.eq i{width:5px;background:currentColor;border-radius:2px}
-#bottom{position:absolute;left:52px;right:52px;bottom:58px;height:150px;z-index:30;pointer-events:none}
-#bar{position:absolute;left:0;right:0;bottom:16px;height:7px;border-radius:4px;background:rgba(247,243,234,.24);overflow:hidden}
+#bottom{--bar-bottom:16px;--bar-height:7px;position:absolute;left:52px;right:52px;bottom:58px;height:150px;z-index:30;pointer-events:none}
+#bar{position:absolute;left:0;right:0;bottom:var(--bar-bottom);height:var(--bar-height);border-radius:4px;background:rgba(247,243,234,.24);overflow:hidden}
 #bar i{position:absolute;left:0;top:0;bottom:0;background:var(--white);border-radius:4px}
 #stage.onmint #bar{background:rgba(14,37,27,.2)}#stage.onmint #bar i{background:var(--ink)}
 #next{position:absolute;left:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:650;color:var(--white);pointer-events:auto;cursor:pointer}
@@ -84,7 +84,9 @@ body.render #back,body.render #mute,body.render #pause{display:none}
 #start.on{display:flex}#start b{width:200px;height:200px;border-radius:50%;background:var(--white);color:#0e251b;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 70px rgba(0,0,0,.35)}
 #start span{font-size:46px;font-weight:700}#start small{font-size:28px;opacity:.75}
 .render #start{display:none!important}
-#paused{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;font-size:40px;font-weight:600;color:var(--white);background:rgba(14,37,27,.35)}
+#stage.is-paused::after{content:"";position:absolute;inset:0;z-index:28;pointer-events:none;background:rgba(14,37,27,.35)}
+#paused{display:none;position:absolute;right:104px;bottom:calc(var(--bar-bottom) + var(--bar-height) + 14px);font-size:40px;font-weight:600;color:var(--white);text-shadow:0 2px 12px var(--ink)}
+#stage.is-paused #paused{display:block}
 .render #next,.render #share,.render #shareMenu,.render #badge,.render #paused,.card-mode .cbtn{display:none!important}
 .render .cbtn{pointer-events:none}
 .card-mode #bar{display:none}
@@ -167,9 +169,9 @@ body.render #back,body.render #mute,body.render #pause{display:none}
     <div id="share">Share</div>
     <div id="shareMenu"><div id="shSlide">Share this slide</div><div id="shAll" class="alt">Share the whole story</div></div>
     <div id="badge"><span>TOP</span><b>5</b></div>
+    <div id="paused">Paused</div>
     <div id="bar"><i></i></div>
   </div>
-  <div id="paused">Paused</div>
   <div id="start"><b><svg width="84" height="84" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4a1 1 0 001.5.86l11.2-7.2a1 1 0 000-1.72L9.5 3.94A1 1 0 008 4.8z"/></svg></b><span>Tap to start</span><small>Sound on</small></div>
   <div id="grain"></div>
 </div>
@@ -326,24 +328,16 @@ T.intro=p=>{
     blurIn(e.querySelector(".hd"),P(t,2600,800));blurIn(e.querySelector(".sb"),P(t,3200,700))}};
 };
 
-// 2. Counter: a spinning dotted globe dims, a big number ticks up and keeps ticking
+// 2. Counter: a big number ticks up between the bands
 T.counter=p=>{
   const e=el("div");const N=+p.number||0;
-  e.innerHTML=`<canvas class="gl" width="620" height="620" style="position:absolute;left:230px;top:650px;width:620px;height:620px"></canvas>
-  <div class="center"><div class="big num" data-final="${esc0((p.prefix||"")+fmt(N)+(p.suffix||""))}" style="font-size:120px"></div>
+  e.innerHTML=`<div class="center"><div class="big num" data-final="${esc0((p.prefix||"")+fmt(N)+(p.suffix||""))}" style="font-size:120px"></div>
   <div class="h3 ln" style="margin-top:22px">${esc(p.line||"")}</div>${p.kicker?`<div class="h3 kk" style="margin-top:40px">${esc(p.kicker)}</div>`:""}</div>`;
-  const gl=e.querySelector(".gl"),num=e.querySelector(".num");
-  const R=rnd(5),pts=[];for(let i=0;i<1400;i++){const u=R()*2-1,th=R()*Math.PI*2,r=Math.sqrt(1-u*u);const x=r*Math.cos(th),y=u,z=r*Math.sin(th);
-    const land=Math.sin(x*3.1+y*1.7)+Math.sin(z*2.6-y*2.2)+Math.sin((x+z)*1.9);if(land>.35)pts.push([x,y,z])}
-  const dark=isDark(p);
-  return{el:e,dur:p.duration||6000,cards:[5600],update(t){
-    const ctx=gl.getContext("2d");ctx.clearRect(0,0,620,620);const a=t/2600,ca=Math.cos(a),sa=Math.sin(a);
-    pts.forEach(([x,y,z])=>{const X=x*ca+z*sa,Z=-x*sa+z*ca;if(Z<-.15)return;const d=(Z+1)/2;
-      ctx.fillStyle=mix(dark?C.forest:C.forest,dark?C.mint:C.white,d);ctx.globalAlpha=.35+.65*d;ctx.beginPath();ctx.arc(310+X*270,310-y*270,3+5*d,0,7);ctx.fill()});
-    ctx.globalAlpha=1;gl.style.opacity=P(t,0,500)*lerp(1,.18,inOut(P(t,1600,800)));gl.style.filter=`blur(${lerp(0,3,P(t,1600,800))}px)`;
-    const k=P(t,1800,1700);const v=N*(.985+.015*outC(k))+(t>3500?(t-3500)/1000*Math.max(3,N*.00004):0);
-    setNum(num,(p.prefix||"")+fmt(k>0?v:0)+(p.suffix||""),k,t);num.style.opacity=P(t,1700,500);
-    blurIn(e.querySelector(".ln"),P(t,2100,600));blurIn(e.querySelector(".kk"),P(t,2900,600))}};
+  const num=e.querySelector(".num"),line=e.querySelector(".ln"),kicker=e.querySelector(".kk");
+  return{el:e,dur:p.duration||4400,cards:[4000],update(t){
+    const k=P(t,200,1700);const v=N*(.985+.015*outC(k))+(t>1900?(t-1900)/1000*Math.max(3,N*.00004):0);
+    setNum(num,(p.prefix||"")+fmt(k>0?v:0)+(p.suffix||""),k,t);num.style.opacity=P(t,200,500);
+    blurIn(line,P(t,500,600));blurIn(kicker,P(t,1300,600))}};
 };
 
 // 3. Moment: full-bleed picture with the date rolling in, then the picture shrinks to a glowing card
@@ -1588,7 +1582,7 @@ addEventListener("resize",fit);fit();
 if(!RENDER){
   const playControl=$("aw-play"),muteControl=$("aw-mute");
   let clock=0,last=null,paused=!!preview,holdT=null,held=false,sound=()=>{};
-  const setPaused=p=>{paused=p;const ended=preview&&clock>=total-1;$("paused").style.display=p&&!ended?"flex":"none";$("pause").classList.toggle("on",p);$("pause").title=p?"Play":"Pause";
+  const setPaused=p=>{paused=p;const ended=preview&&clock>=total-1;stage.classList.toggle("is-paused",p&&!ended);$("pause").classList.toggle("on",p);$("pause").title=p?"Play":"Pause";
     if(playControl)playControl.textContent=ended?"Replay":p?"Play":"Pause";sound(!p)};
   // an ask page waits at its options until you answer (or tap past it)
   const gated=()=>{const g=pages[pageAt(clock)];return g.b.gate!=null&&g.b.chosen()==null&&clock-g.start>=g.b.gate?g:null};

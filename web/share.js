@@ -1,17 +1,8 @@
 // AgentWrapped share player: turns a share code after the # into a short public story, in the browser.
-// The code holds only what `wrapped_local.py decode` prints: a first name, about 20 numbers, the top model, the
-// agents and a management style. Browsers never send the part after # to the server, so the host sees nothing.
+// The code holds only what `wrapped_local.py decode` prints. Browsers never send the part after # to the server.
 // The story speaks about the owner to whoever opens the link, and asks them to guess.
 (function () {
   "use strict";
-  const STYLES = {
-    supervisor: ["The Supervisor", "protect", "Hits stop when it matters."],
-    delegator: ["The Delegator", "lead", "Hands it off and walks away."],
-    nightshift: ["The Night Shift", "under-the-hood", "Does the best work after dark."],
-    diplomat: ["The Diplomat", "know", "Says please. Means it."],
-    minimalist: ["The Minimalist", "measure", "Short prompts. Big results."],
-    novelist: ["The Novelist", "think", "Writes prompts like chapters."],
-  };
   const fmt = n => Math.round(n).toLocaleString("en-US");
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -38,7 +29,6 @@
   function storyFromCode(c) {
     const who = (c.n || "A friend").trim(), year = c.y || new Date().getFullYear(), since = c.w ? new Date(c.w + "T12:00:00") : null;
     const sinceTxt = since && (since.getMonth() || since.getDate() > 1) ? `Since ${MONTHS[since.getMonth()]} ${since.getDate()}.` : `In ${year}.`;
-    const [title, crew, why] = STYLES[c.st] || ["The Explorer", "lead", "Tries every agent going."];
     const pages = [{ type: "intro", headline: "Buckle up", sub: `This is ${who}'s ${year} in AI.`, bg: "bands" }];
     const add = p => p && pages.push(p);
     add(guess(c.t, `Guess how many tokens ${who} went through.`));
@@ -66,10 +56,9 @@
     }
     if (c.sa) add({ type: "reveal", question: "How many helpers did they hire?", questionSub: "Agents had agents.", answerLead: "Their agents called in", answer: fmt(c.sa), answerNote: "subagents to share the load.", bg: "low", theme: "mint" });
     if (c.ap != null) add({ type: "bigNumber", setup: `How AI-pilled is ${who}?`, number: c.ap, unit: "out of 100", steps: ["Measuring", "Calibrating", "The verdict"], bg: "rich" });
-    add({ type: "crewReveal", crew, label: `${who}'s management style`, title, why, bg: "glow" });
     add({ type: "finale", line: "Get yours", sub: "Run AgentWrapped on your computer. Your logs never leave it.", bg: "bands",
-      numbers: [c.t ? ballpark(c.t).replace("About ", "") + " tokens" : null, c.p ? fmt(c.p) + " prompts" : null, c.s ? c.s + " day streak" : null, title].filter(Boolean) });
-    return { year, company: "ES Consulting", crew, pages };
+      numbers: [c.t ? ballpark(c.t).replace("About ", "") + " tokens" : null, c.p ? fmt(c.p) + " prompts" : null, c.s ? c.s + " day streak" : null].filter(Boolean) });
+    return { year, company: "ES Consulting", crew: "lead", pages };
   }
 
   // The homepage (no share code after #): a short story that tells a new visitor how to get theirs.
@@ -90,13 +79,11 @@
                 { label: "Billions, probably", reaction: "Bold guess. You might be underselling it." },
                 { label: "Please don't tell me", reaction: "Too late. Your agents kept receipts." }] },
     { type: "statement", line: "Your agents kept *receipts*", sub: "Every token, every stop, every late-night session. It's all in the logs on your computer.", bg: "swoosh" },
-    { type: "marquee", phraseStyle: "clean", phrases: ["Your busiest day", "Your longest leash", "Your management style"], line: "We turn them into...", bg: "calm" },
+    { type: "marquee", phraseStyle: "clean", phrases: ["Your busiest day", "Your longest leash", "Your favorite model"], line: "We turn them into...", bg: "calm" },
     { type: "statement", theme: "mint", line: "Step one: copy one line", sub: "Use the prompt with Claude Code, Codex or Grok Build (Cursor), or copy the terminal command.", bg: "corner" },
     { type: "statement", line: "Step two: watch it *build*", sub: "AgentWrapped reads your usage on your machine and builds your story.", bg: "swoosh" },
     { type: "statement", line: "Step three: send the *link*", sub: "Your story plays right here. The link holds a first name and a few numbers. That's it.", bg: "bands" },
-    { type: "crewReveal", crew: "lead", label: "Six management styles", title: "Which one are you?",
-      why: "Supervisor, Delegator, Night Shift, Diplomat, Minimalist or Novelist. Your logs already know.", bg: "glow" },
-    { type: "finale", line: "Get yours", sub: "Run the command above, or ask your agent to.", bg: "bands", numbers: ["Tokens", "Streaks", "Leash", "Style"] }] };
+    { type: "finale", line: "Get yours", sub: "Run the command above, or ask your agent to.", bg: "bands", numbers: ["Tokens", "Streaks", "Leash", "Models"] }] };
 
   function showCopyText(element, text) {
     const start = text.indexOf(nameFlag);

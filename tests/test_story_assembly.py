@@ -28,14 +28,14 @@ FACTS = {'facts': {}}
 
 
 class AssemblyTests(unittest.TestCase):
-    def test_personality_then_agents_chapter_then_style(self):
+    def test_personality_then_agents_chapter(self):
         story = mw.assemble_story(AI, LOCAL, FACTS, 'Sam')
         types = [p['type'] for p in story['pages']]
-        self.assertEqual([p['title'] for p in story['pages'] if p['type'] == 'crewReveal'], ['The Reader', 'The Delegator'])
-        self.assertEqual(types, ['intro', 'marquee', 'crewReveal', 'statement', 'marquee', 'crewReveal', 'summary', 'finale'])
+        self.assertEqual([p['title'] for p in story['pages'] if p['type'] == 'crewReveal'], ['The Reader'])
+        self.assertEqual(types, ['intro', 'marquee', 'crewReveal', 'statement', 'summary', 'finale'])
         summary = next(p for p in story['pages'] if p['type'] == 'summary')
         self.assertIn({'label': 'Model personality', 'value': 'The Reader'}, summary['stats'])
-        self.assertIn({'label': 'Management style', 'value': 'The Delegator'}, summary['stats'])
+        self.assertNotIn({'label': 'Management style', 'value': 'The Delegator'}, summary['stats'])
 
     def test_no_partners_page_by_default(self):
         self.assertFalse(any(p['type'] == 'partners' for p in mw.assemble_story(AI, LOCAL, FACTS, 'Sam')['pages']))

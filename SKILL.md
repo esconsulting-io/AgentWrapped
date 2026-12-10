@@ -38,7 +38,7 @@ If collection reports no logs, `python3 scripts/wrapped_local.py doctor` shows w
 
 ### Story and rendering
 
-Use the generated facts and pages as the starting point. The story covers AI usage, model personality and management style. Use short setups, a result and a brief reaction. Rewrite captions, questions and other display copy while preserving every fact and its coverage qualifier. Use generic stand-ins for repeated attempts on the retry page.
+Use the generated facts and pages as the starting point. The story covers AI usage, model personality and agent habits. Use short setups, a result and a brief reaction. Rewrite captions, questions and other display copy while preserving every displayed fact and its coverage qualifier. Use generic stand-ins for repeated attempts on the retry page.
 
 The current renderer uses a `statement` page for the novel comparison and a `bigNumber` page for the AI-pilled score. Omit any page whose fact is unavailable. The partners page is optional.
 
@@ -125,7 +125,7 @@ It reads CSV, JSON and JSONL in each provider's usual shapes (including the Anth
 | Model mix | the `countdown` intro ("Let's look at your model mix"), the shares on the leaderboard rows, and the summary. No separate bar chart: it would give away the countdown | usage exports |
 | First model call of the year | `moment` | usage exports (time of day needs hourly data or logs) |
 | Read to write ratio | `reveal` ("For every token the models wrote, you handed them 9 to read") | input and output split |
-| Cache share, night share, reasoning share | `statement` | depends on the provider's columns |
+| Night share, reasoning share | `statement` | depends on the provider's columns |
 | Longest prompt | `reveal` (number counts up, pages as the comparison) | request logs |
 | Cost win | `statement`, as a percentage only | cost columns point to the month; the story comes from the person |
 | Most asked assistant question | `reveal` with `"answerStyle": "quote"` | assistant question log; check it isn't confidential |
@@ -185,7 +185,7 @@ Start from `out/ai/pages-draft.json` and `out/eng/pages-draft.json`. Polish the 
 
 1. `intro` ("Buckle up", with "Here's your <year> in AI, <first name>.")
 2. `moment`: their first AI build (from the story answer) or first model call
-3. AI usage: `bigNumber` tokens, `statement` novels, `hours` AI hours (if logs), `months` biggest month, `heatmap` busiest day by prompts (if logs), `weekday` best day of the week, `weekend` hardest weekend, `manners` please and thank you (if logs), `reveal` read to write ratio, `interlude`, `countdown` top models, then `gauge` loyal or juggler, `adopter` early adopter (if launch dates are filled in), `retry` most frustrating moment (if logs) (opens with "Let's look at your model mix"; each model is announced over a full-screen band scene with a crew character), `reveal` longest prompt (if logs), one `statement` (cache or night share)
+3. AI usage: `bigNumber` tokens, `statement` novels, `hours` AI hours (if logs), `months` biggest month, `heatmap` busiest day by prompts (if logs), `weekday` best day of the week, `weekend` hardest weekend, `manners` please and thank you (if logs), `reveal` read to write ratio, `interlude`, `countdown` top models, then `gauge` loyal or juggler, `adopter` early adopter (if launch dates are filled in), `retry` most frustrating moment (if logs) (opens with "Let's look at your model mix"; each model is announced over a full-screen band scene with a crew character), `reveal` longest prompt (if logs), one `statement` (night or reasoning share)
 4. Engineering: `counter` contributions, `bigNumber` commits (use a different `numberStyle` from the token page), `statement` pull requests, `reveal` streak, `mix` languages
 5. Your agents at work (if agent logs were collected): the compatible pages from `out/local/pages-draft.json`. Use `bigNumber` for the AI-pilled score when it is available
 6. Moments: `statement` favorite moment, `cover` proudest build, `statement` cost win (if there is one)

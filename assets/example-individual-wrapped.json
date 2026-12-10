@@ -564,13 +564,6 @@
    "_fact": "longest_prompt"
   },
   {
-   "type": "statement",
-   "line": "32% of your input came from the cache",
-   "sub": "Recycling, but for prompts.",
-   "bg": "corner",
-   "_fact": "cache_share"
-  },
-  {
    "type": "counter",
    "number": 1314,
    "line": "GitHub contributions this year.",
