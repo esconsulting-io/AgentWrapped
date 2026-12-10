@@ -15,6 +15,7 @@ import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import questions  # noqa: E402
+from report_timezone import report_timezone  # noqa: E402
 import voice  # noqa: E402
 
 # Where the story's voice lines are written by our model (server/voice_server.py). Set to the hosted endpoint once
@@ -29,11 +30,11 @@ PROVIDERS = {'claude': 'claude', 'codex': 'openai', 'cursor': 'cursor', 'grok': 
 
 
 def read_json(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding='utf-8'))
 
 
 def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
 
 def local_timezone():
@@ -71,7 +72,13 @@ def parse_args(argv=None):
     ap.add_argument('--voice-url', default=os.environ.get('AGENTWRAPPED_VOICE_URL', DEFAULT_VOICE_URL),
                     help='voice server that writes the captions with our model (sends captions and public counts only)')
     ap.add_argument('--no-voice', action='store_true', help='keep the fixed captions; send nothing')
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if not args.rebuild:
+        try:
+            report_timezone(args.tz)
+        except ValueError as exc:
+            ap.error(str(exc))
+    return args
 
 
 def ready(page):
@@ -195,7 +202,7 @@ def main(argv=None):
         ai = read_json(out / 'ai/pages-draft.json')
         ai_facts = read_json(out / 'ai/facts.json')
         local_facts = read_json(out / 'local/facts.json')
-        records = [json.loads(s) for s in (out / 'local/requests.jsonl').read_text().splitlines() if s.strip()]
+        records = [json.loads(s) for s in (out / 'local/requests.jsonl').read_text(encoding='utf-8').splitlines() if s.strip()]
         add_manners(ai, ai_facts, records)
         story = assemble_story(ai, read_json(out / 'local/pages-draft.json'), local_facts,
                                local_facts.get('name'), args.partners)
@@ -216,7 +223,7 @@ def main(argv=None):
     write_json(out / 'wrapped.json', story)
     write_json(out / 'local/facts.json', local_facts)
     write_json(out / 'ai/facts.json', ai_facts)
-    (out / 'fact-sheet.md').write_text(fact_sheet(local_facts, ai_facts))
+    (out / 'fact-sheet.md').write_text(fact_sheet(local_facts, ai_facts), encoding='utf-8')
     full = out / f"agentwrapped-{story['year']}.html"
     short = out / f"agentwrapped-{story['year']}-highlights.html"
     quiet = ['--no-music'] if args.no_music else []

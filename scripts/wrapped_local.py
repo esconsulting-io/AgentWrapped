@@ -61,6 +61,8 @@ PILLED = ["Microdosing", "Regular dose", "Double dose", "Max strength", "Fully p
 
 def get_tz(name):
     """An IANA zone if this Python can load it (Windows needs the tzdata package), otherwise this computer's zone."""
+    if name == 'UTC':
+        return timezone.utc
     if name and ZoneInfo:
         try:
             return ZoneInfo(name)
@@ -1085,13 +1087,13 @@ def collect(a):
     (out / "requests.jsonl").write_text("".join(json.dumps(r) + "\n" for r in S.logrecs + acts))
     starts = sorted(r["timestamp"][:10] for rows in by_agent.values() for r in rows[:1])
     (out / "facts.json").write_text(json.dumps(dict(year=a.year, name=a.name, found=S.found, covered_from=starts[0] if starts else None, no_single_day=bool(S.dbrows), exact_since=window.isoformat() if window and S.daily else None, facts=facts, notes=S.notes, code=code), indent=1, default=str))
-    (out / "pages-draft.json").write_text(json.dumps(dict(year=a.year, pages=pages), indent=1, ensure_ascii=False))
+    (out / "pages-draft.json").write_text(json.dumps(dict(year=a.year, pages=pages), indent=1, ensure_ascii=False), encoding="utf-8")
     md = [f"# Local agent fact sheet, {a.year}", "", "Found: " + "; ".join(f"{AGENTS[k]} ({v})" for k, v in S.found.items()) + ".", "",
           "| Fact | Value | How it was counted | Days covered |", "|---|---|---|---|"]
     md += [f"| {f['label']} | {f['display']}{' (approximate)' if f['approximate'] else ''} | {f['how']} | {f['covers']} |" for f in facts.values()]
     md += ["", "## Notes", ""] + [f"- {n}" for n in S.notes] + ["", "## Share code", "", "`" + code + "`", "",
            "It holds only what `decode` prints: a first name, about 20 numbers, your top model and the agents you used."]
-    (out / "fact-sheet.md").write_text("\n".join(md) + "\n")
+    (out / "fact-sheet.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"wrapped_local {VERSION}. Wrote {out}/fact-sheet.md, facts.json, pages-draft.json, code.txt")
     print("tokens by agent:", facts["by_agent"]["display"], "| total", facts["total_tokens"]["display"])
     print("days covered:", "; ".join(cover.values()))

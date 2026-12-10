@@ -97,6 +97,7 @@
     <h1>2026 AgentWrapped</h1>
     <p class="aw-intro">Turn your year with coding agents into an interactive story. AgentWrapped reads your Claude Code and Codex usage on your computer and can include a Cursor export.</p>
   </header>
+  <p class="aw-intro">You need access to the private AgentWrapped GitHub repository to run either option.</p>
   <label class="aw-name">First name (optional)
     <input name="first-name" type="text" maxlength="30" placeholder="Your first name" autocomplete="given-name">
   </label>
@@ -104,9 +105,11 @@
     <section class="aw-option" aria-labelledby="aw-terminal-title">
       <header><h2 id="aw-terminal-title">Run in a terminal</h2><button type="button" data-copy="aw-command">Copy command</button></header>
       <p><code id="aw-command"></code></p>
+      <p>On Windows, use PowerShell. If it blocks <code>npx.ps1</code>, use <code>npx.cmd</code> in its place.</p>
     </section>
     <section class="aw-option" aria-labelledby="aw-agent-title">
       <header><h2 id="aw-agent-title">Ask your agent</h2><button type="button" data-copy="aw-prompt">Copy prompt</button></header>
+      <p>In the ChatGPT desktop app, switch to Codex and choose Local. You can also use Claude Code or Cursor on this computer. Paste the prompt as text.</p>
       <p id="aw-prompt"></p>
     </section>
   </div>

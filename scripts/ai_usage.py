@@ -29,10 +29,7 @@ from collections import defaultdict, Counter
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
-try:
-    from zoneinfo import ZoneInfo
-except ImportError:  # pragma: no cover
-    ZoneInfo = None
+from report_timezone import report_timezone
 
 PROVIDERS = {"claude": "Claude", "openai": "OpenAI", "cursor": "Cursor", "grok": "Grok", "gemini": "Gemini", "bedrock": "AWS Bedrock",
              "azure": "Azure OpenAI", "openrouter": "OpenRouter", "other": "Other"}
@@ -290,7 +287,10 @@ def main():
     ap.add_argument("--mine", action="append", default=[], help="text that identifies the person's own usage: an API key name or id, user email, project or workspace (repeatable)")
     ap.add_argument("--end", help="last day to include, YYYY-MM-DD (default: today)")
     a = ap.parse_args()
-    tz = ZoneInfo(a.tz) if ZoneInfo else timezone.utc
+    try:
+        tz = report_timezone(a.tz)
+    except ValueError as exc:
+        ap.error(str(exc))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 
     rows, sources, notes = [], {}, []
@@ -334,7 +334,7 @@ def main():
     if not rows:
         sys.exit("No usage rows inside the year. Check --year and the export dates.")
 
-    with open(out / "table.csv", "w", newline="") as fh:
+    with open(out / "table.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["provider", "local_time", "model", "family", "input", "cache_read", "cache_write", "output", "reasoning", "requests", "cost", "source"])
         for r in rows:
@@ -532,7 +532,7 @@ def main():
                 when = best_run[1].astimezone(tz)
                 fact("retry_run", "Most retries in a row", best_run[0], f"{best_run[0]} tries on {fmt_date(when)}",
                      "Longest run of similar prompts sent within 10 minutes of each other; prompt text is not stored", "retry")
-                facts["retry_run"]["when"] = when.strftime("%b %-d")
+                facts["retry_run"]["when"] = f"{when:%b} {when.day}"
         # AI hours: requests less than 15 minutes apart are one session; each session counts at least 5 minutes
         if cd:
             ts = sorted(t.astimezone(tz) for t in (parse_time(r.get(cd)) for r in recs) if t and t.astimezone(tz).year == a.year)
@@ -709,14 +709,14 @@ def main():
                   "numbers": [f"{human(total)} tokens", f"{len(by_fam)} models", f"{len(provs)} providers", titles[pick_c]] + ([f"{T['requests']['value']:,.0f} calls"] if "requests" in T else []), "bg": "bands"})
 
     (out / "facts.json").write_text(json.dumps(dict(year=a.year, timezone=a.tz, providers=provs, sources=sources, facts=facts, missing=missing, notes=notes), indent=1, default=str))
-    (out / "pages-draft.json").write_text(json.dumps(dict(year=a.year, company="ES Consulting", crew=pick_c, pages=pages), indent=1, ensure_ascii=False))
+    (out / "pages-draft.json").write_text(json.dumps(dict(year=a.year, company="ES Consulting", crew=pick_c, pages=pages), indent=1, ensure_ascii=False), encoding="utf-8")
     lines = [f"# AI usage fact sheet, {a.year}", "", f"Providers: {', '.join(provs)}. Time zone: {a.tz}.", "",
              "| Fact | Value | How it was counted | Page | Public |", "|---|---|---|---|---|"]
     for k, f in facts.items():
         lines.append(f"| {f['label']} | {f['display']}{' (approximate)' if f['approximate'] else ''} | {f['how']} | {f['page']} | {'yes' if f['public'] else 'internal only'} |")
     lines += ["", "## Missing or needs a person", ""] + [f"- {m}" for m in missing] + ([""] + ["## Notes", ""] + [f"- {n}" for n in notes] if notes else [])
     lines += ["", "## Sources", ""] + [f"- {p}: {', '.join(fs)}" for p, fs in sources.items()]
-    (out / "fact-sheet.md").write_text("\n".join(lines) + "\n")
+    (out / "fact-sheet.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(rows)} usage rows from {len(provs)} providers. Wrote {out}/fact-sheet.md, facts.json, pages-draft.json, table.csv")
     for m in missing:
         print("missing:", m)

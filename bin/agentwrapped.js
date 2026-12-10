@@ -10,9 +10,12 @@ const ROOT = path.resolve(__dirname, "..");
 const SCRIPT = path.join(ROOT, "scripts", "make_wrapped.py");
 
 function findPython() {
-  for (const cmd of ["python3", "python"]) {
-    const r = spawnSync(cmd, ["-c", "import sys;print(sys.version_info[0]*100+sys.version_info[1])"], { encoding: "utf8" });
-    if (r.status === 0 && Number(r.stdout.trim()) >= 311) return cmd;
+  const candidates = process.platform === "win32"
+    ? [["python"], ["py", "-3"], ["python3"]]
+    : [["python3"], ["python"]];
+  for (const [command, ...args] of candidates) {
+    const r = spawnSync(command, [...args, "-c", "import sys;print(sys.version_info[0]*100+sys.version_info[1])"], { encoding: "utf8" });
+    if (r.status === 0 && Number(r.stdout.trim()) >= 311) return [command, ...args];
   }
   return null;
 }
@@ -31,5 +34,6 @@ if (!has("--help") && !has("-h")) {
   if (!has("--render")) { if (!has("--no-render")) args.push("--no-render"); if (!has("--open")) args.push("--open"); }
 }
 const clean = args.filter(a => a !== "--render");
-const r = spawnSync(python, [SCRIPT, ...clean], { stdio: "inherit" });
+const [command, ...pythonArgs] = python;
+const r = spawnSync(command, [...pythonArgs, SCRIPT, ...clean], { stdio: "inherit" });
 process.exit(r.status === null ? 1 : r.status);
