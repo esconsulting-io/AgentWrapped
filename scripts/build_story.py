@@ -243,12 +243,14 @@ def render_html(data, web=False, music=None):
     html = html.replace("/*__ASSETS__*/null", json.dumps(assets))
     if not web:
         return html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    html = html.replace("<body>", '<body class="aw-web">', 1)
     html = html.replace("/*__DATA__*/null", "window.__AW_DATA")
     if html.count("<script>") != 2:
         raise SystemExit("story-template.html: expected two <script> blocks for the web player")
     html = html.replace("<script>", '<script type="text/x-agentwrapped" class="aw-main">')
     share = (SKILL / "web" / "share.js").read_text().replace("</", "<\\/")
-    return html.replace("</body>", "<script>\n" + share + "\n</script>\n</body>", 1)
+    landing = (SKILL / "web" / "landing.html").read_text().replace("__ES_LOGO_ON_INK__", assets["logoInk"])
+    return html.replace("</body>", f'<template id="aw-landing">\n{landing}</template>\n<script>\n{share}\n</script>\n</body>', 1)
 
 
 def build_web(out):
