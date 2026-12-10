@@ -47,6 +47,42 @@ class PipelineTests(unittest.TestCase):
         self.assertIn('install tzdata', result.stderr)
         self.assertIn('--tz UTC', result.stderr)
 
+    def test_cache_changes_usage_totals_without_changing_personality(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            source = work / 'usage.json'
+            cases = [
+                ('uncached', 0, 0, 0),
+                ('cache reads', 0, 500_000, 0),
+                ('cache writes', 0, 0, 500_000),
+                ('cache on other models', 500_000, 0, 500_000),
+            ]
+            personality = None
+            for i, (label, big_reads, reads, writes) in enumerate(cases):
+                with self.subTest(label=label):
+                    rows = [
+                        dict(model='gpt-5.1', uncached_input_tokens=10_000, output_tokens=2_000,
+                             cache_read=reads, cache_creation_input_tokens=writes),
+                        dict(model='o3', uncached_input_tokens=1_000, output_tokens=200, cache_read=big_reads),
+                        dict(model='gpt-5.1-mini', uncached_input_tokens=1_000, output_tokens=200),
+                    ]
+                    cli.write_json(source, [dict(row, date='2026-06-01') for row in rows])
+                    out = work / str(i)
+                    result = subprocess.run([
+                        sys.executable, str(ROOT / 'scripts/ai_usage.py'), '--usage', f'openai:{source}',
+                        '--out', str(out), '--tz', 'UTC', '--year', '2026', '--end', '2026-12-10',
+                    ], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    facts = cli.read_json(out / 'facts.json')['facts']
+                    pages = cli.read_json(out / 'pages-draft.json')['pages']
+                    cache = big_reads + reads + writes
+                    self.assertEqual(facts['total_tokens']['value'], 14_400 + cache)
+                    self.assertEqual(facts['read_write_ratio']['value'], round((12_000 + cache) / 2_400, 1))
+                    self.assertEqual([p['title'] for p in pages if p['type'] == 'crewReveal'], ['The Builder'])
+                    if personality is None:
+                        personality = facts['personality']
+                    self.assertEqual(facts['personality'], personality)
+
     def test_synthetic_collection_to_story_and_rebuild_stay_local(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)

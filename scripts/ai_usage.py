@@ -585,23 +585,32 @@ def main():
     else:
         missing.append("Most-asked question: needs the internal assistant's question log (CSV or JSON export).")
 
-    # model personality -> crew character
-    share = lambda pat: sum(v for m, v in by_fam.items() if re.search(pat, m, re.I)) / total
-    BIGP, SMALLP = r"opus|OpenAI o\d|pro|fable", r"haiku|mini|nano|flash|fast"
-    big_share, small_share = share(BIGP), share(SMALLP)
-    scores = personality_scores(big_share, facts.get("read_write_ratio", {}).get("value", 0), outp / total if total else 0,
-                                small_share, len(provs), len(by_fam))
+    # Personality uses uncached input and output. Reported usage above still includes the cache.
+    personality_by_family = Counter()
+    for row in rows:
+        personality_by_family[row["family"]] += row["input"] + row["output"]
+    personality_tokens = sum(personality_by_family.values())
+    personality_ratio = sum(row["input"] for row in rows) / outp if split_ok and outp else 0
+    output_share = outp / personality_tokens if personality_tokens else 0
+
+    def personality_model_share(pattern):
+        tokens = sum(v for model, v in personality_by_family.items() if re.search(pattern, model, re.I))
+        return tokens / personality_tokens if personality_tokens else 0
+
+    big_share = personality_model_share(r"opus|OpenAI o\d|pro|fable")
+    small_share = personality_model_share(r"haiku|mini|nano|flash|fast")
+    scores = personality_scores(big_share, personality_ratio, output_share, small_share, len(provs), len(by_fam))
     pick_c = max(scores, key=scores.get)
     titles = {"think": "The Thinker", "know": "The Reader", "act": "The Builder", "measure": "The Efficient One", "lead": "The Explorer"}
     why = {
-        "think": f"Big reasoning models did {big_share:.0%} of your work" + (f" and {facts['reasoning_share']['display']} of output was reasoning." if "reasoning_share" in facts else "."),
-        "know": f"For every token the models wrote, you gave them {round(facts.get('read_write_ratio', {}).get('value', 0))} to read. You fed them context, and lots of it.",
-        "act": f"{outp/total:.0%} of your tokens were output. You put the models to work building.",
-        "measure": f"Fast, small models handled {small_share:.0%} of your tokens. Why use a sledgehammer when a scalpel will do?",
+        "think": f"Big reasoning models handled {big_share:.0%} of the tokens used for this score" + (f" and {facts['reasoning_share']['display']} of output was reasoning." if "reasoning_share" in facts else "."),
+        "know": f"For every token the models wrote, they read {personality_ratio:.0f} uncached input tokens.",
+        "act": f"{output_share:.0%} of the tokens used for this score were output. You put the models to work building.",
+        "measure": f"Fast, small models handled {small_share:.0%} of the tokens used for this score.",
         "lead": f"You worked across {len(provs)} providers and {len(by_fam)} model families.",
     }
     fact("personality", "Model personality", pick_c, f"{titles[pick_c]}: {why[pick_c]}",
-         "Highest score, each scored against a realistic range so typical use lands in the middle: big-model share 5% to 60% (think), read to write ratio 10:1 to 200:1 (know), output share 3% to 25% (act, The Builder), small-model share 5% to 50% (measure, The Efficient One), 1 to 4 providers averaged with 2 to 12 models (lead). Cache use is left out: it comes from the tools, not the person. Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(scores.items(), key=lambda x: -x[1])),
+         "Highest score, each scored against a realistic range so typical use lands in the middle: big-model share 5% to 60% (think), read to write ratio 10:1 to 200:1 (know), output share 3% to 25% (act, The Builder), small-model share 5% to 50% (measure, The Efficient One), 1 to 4 providers averaged with 2 to 12 models (lead). Token shares exclude reported cache reads and writes. The read-to-write score uses uncached input and requires a known input/output split. Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(scores.items(), key=lambda x: -x[1])),
          "crewReveal")
 
     # ---------- draft pages ----------
