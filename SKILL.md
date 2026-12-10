@@ -1,50 +1,66 @@
 ---
 name: es-wrapped
-description: Build a person's ES Consulting AI year in review in the style of Spotify Wrapped (video, LinkedIn cards, tap-through story) from their AI usage across providers, GitHub output and favorite moments. Use for ES Wrapped or a Wrapped-style recap.
+description: Build an ES Consulting AI year-in-review from local Claude Code, Codex, or Cursor usage, with optional provider exports and GitHub activity for a custom story. Use for AgentWrapped, ES Wrapped, or an AI usage recap with a web story, video, or share cards.
 ---
 
 # ES Wrapped
 
-ES Wrapped takes Spotify's 2026 Wrapped as a template: its pages, pacing and animations. It fills them with one person's AI year at ES Consulting (their AI usage across every provider, their engineering output and their favorite moments) in ES colors, type, logo and acorn crew characters, ready to share on LinkedIn.
+Build a personal AI year-in-review in ES Consulting's colors, type and illustrations. Use the local workflow for a coding-agent recap. Use the custom workflow when the person requests provider exports, engineering activity or personal story questions.
 
-Each run produces three things from one data file:
+Read [README.md](README.md) for installation and the current CLI, [references/data-schema.md](references/data-schema.md) for renderer fields, and [references/page-breakdown.md](references/page-breakdown.md) when building a storyboard by hand.
 
-1. **Web story:** a tap-through page that plays like the real Wrapped on a phone (auto-advance, tap to skip, hold to pause). It can be shared as a link.
-2. **Vertical video:** 1080x1920 MP4 with the ES Wrapped music (`assets/music/es-wrapped-music.mp3`), a highlights cut of about 90 seconds. Every video uses this track; it loops if the story runs longer and fades out at the end.
-3. **Share cards:** a PNG of every page in two sizes, 1080x1920 for stories and 1080x1350 for LinkedIn and Instagram feeds.
+## Local workflow
 
-Read `references/page-breakdown.md` before the storyboard step. It explains every page type: what it does in the story, what is on screen, how it moves, and how ES adapts it. `references/data-schema.md` lists the fields for each page.
+Run on the computer where the person uses their coding agents. Use the requested year and time zone when supplied. The CLI can infer a first name locally, and `--name` lets the person set it.
 
-## Files
+```bash
+python3 scripts/make_wrapped.py --no-render --no-voice --share-url ''
+```
 
-- `assets/story-template.html`: the player and all page animations. Don't edit it for a single run.
-- `assets/example-wrapped.json`: one of every page type with made-up values. Use it for testing only. Never publish its numbers.
-- `assets/logos/`: the ES Consulting logo, ink version for dark pages and paper version for light pages. Use them as supplied.
-- `assets/partners/`: official partner badges and `partners.json`, the partner list for the partners page.
-- `assets/crew/`: the seven acorn crew characters. The build recolors them for dark pages, which the brand allows.
-- `assets/fonts/`: Geist for small text, plus the Wrapped display faces: Unbounded, Big Shoulders Display, Anybody, Dela Gothic One, Fraunces and Instrument Serif. All use the SIL Open Font License.
-- `scripts/build_story.py`: data file to a self-contained HTML story. It refuses em dashes, en dashes and double hyphens, and checks the page fields.
-- `scripts/ai_usage.py`: combines AI usage exports from several providers into a fact sheet, a facts file and draft pages. See "AI usage".
-- `scripts/github_stats.py`: one person's GitHub year as a fact sheet and draft pages. See "Engineering output".
-- `scripts/make_sample_exports.py`: makes fake provider exports for testing `ai_usage.py`.
-- `assets/example-individual-wrapped.json`: a full individual story built from fake exports and a fake GitHub response. Never publish its numbers.
-- `scripts/render_outputs.py`: HTML story to video, share cards and a contact-sheet preview. It needs Playwright with Chromium, and ffmpeg.
+This writes the HTML story, editable `out/wrapped.json`, combined `out/fact-sheet.md`, and separate collector and analyzer results under `out/local` and `out/ai`. Add `--open` if the person wants to open the story in their browser. The command only uses local inputs with these options.
 
-## What every ES Wrapped is (don't ask about these)
+- Claude Code uses available transcripts, prompt history, and its stats ledger. Older token counts reconstructed from the ledger are approximate.
+- Codex counts unique session events. Database totals are a cross-check for cumulative snapshots. Database-only threads are excluded when their inherited token balance is unknown. The history database can still supply activity and tool counts.
+- For Cursor, use `--cursor-csv /path/to/usage.csv` with an export the person provides. Use `--cursor-browser` only when they request the browser export. A supplied CSV may cover a shorter range than local logs. Record known export limitations with `--cursor-note`.
+- Grok Build support is experimental and available through the standalone collector with `--grok-experimental`. Cross-check the totals before sharing them.
 
-- **Whose year:** one person's AI journey at ES Consulting. Copy speaks to them in the second person, the way Spotify does ("You kept the models busy").
-- **Dates:** January 1 of the current year to today.
-- **Audience:** public, for the person to share on LinkedIn.
+If collection reports no logs, `python3 scripts/wrapped_local.py doctor` shows where the collector looked. Use the computer that has the logs or choose the custom workflow with exports. Keep synthetic fixtures for verification and use real records for personal reports.
 
-## Rules that are never broken
+### Coverage and counts
 
-- **Never name a client.** Not in copy, not on a card, not in a now-playing pill, a repository name, a project name, an assistant question or a file name, even if the person names one or says it's fine. Describe the work instead ("an eval suite that catches bad answers"). If a repository, project or question contains a client's name, leave it out or describe it.
-- **No dollar amounts.** Cost wins are shown as percentages only.
-- **No private repository names,** and nothing a fact sheet marks internal only.
-- **Partner logos only as provided.** Use only the official badge files in `assets/partners/` (from the Partners folder in Drive), unchanged. Never draw, recolor or approximate a partner's logo. A partner without a badge file appears as its name in type. Use each partner's approved wording (for example "OpenAI Select Partner").
-- **Every number comes from a fact sheet,** and nothing is guessed.
-- **Focus:** three chapters, in this order: AI usage (tokens, models, providers), engineering output, and firsts and favorite moments.
-- **Images:** none. Pages use the ES look: ribbon art, the acorn crew and type. Don't ask for photos or logos.
+- The collector writes `out/local/coverage.json` with covered intervals per usage file. Review it and the local fact sheet before making claims about the year. Gaps in Claude's ledger and transcripts stay visible. A supplied Cursor CSV uses the dates of its first and last records.
+- Token totals count all available records. The collector uses overlapping dates for agent token shares and for the token pace and active-day inputs to its AI-pilled score. Keep the reported dates and explain when there are too few records or no common dates to make a comparison.
+- The provider analyzer has its own facts and coverage assumptions. For a story using mixed sources, verify that each comparison uses comparable dates before presenting it. The standalone analyzer's current CLI accepts the usage files and request log.
+- Treat log-derived hours as estimates. Use `--hours-per-week` for a value the person supplied and retain the original log estimate. Phrase an annualized token pace as a rate.
+- The collector reads prompts locally to count habits. It emits counts, timestamps and salted fingerprints. Keep raw prompt text, client names, private repo names and credentials out of copy and deliverables. Describe cost savings as percentages.
+
+### Story and rendering
+
+Use the generated facts and pages as the starting point. The story covers AI usage, model personality and management style. Use short setups, a result and a brief reaction. Rewrite captions, questions and other display copy while preserving every fact and its coverage qualifier. Use generic stand-ins for repeated attempts on the retry page.
+
+The current renderer uses a `statement` page for the novel comparison and a `bigNumber` page for the AI-pilled score. Omit any page whose fact is unavailable. The partners page is optional.
+
+After editing `out/wrapped.json`, rebuild using the saved facts:
+
+```bash
+python3 scripts/make_wrapped.py --rebuild --no-render --no-voice --share-url ''
+```
+
+When the person requests cards or video, follow the rendering setup in the README and omit `--no-render`. Use `--no-video` to build the cards and contact sheet first. Check `out/preview.png` for clipping and compressed text before rendering the full video. Read the fact sheet's notes before sharing any output.
+
+### Standalone collector and share code
+
+```bash
+python3 scripts/wrapped_local.py collect --year 2026 --out out/local --no-remember
+```
+
+The collector writes usage files, `requests.jsonl`, coverage, facts and draft habit pages. It prints the command for using the usage and request files with `scripts/ai_usage.py`. Its browser export flag is `--cursor`. The main CLI opts out of the local ledger by default. The standalone command defaults to saving hourly token rows in `~/.es-wrapped`, so use `--no-remember` for a single run. `--keep-logs` changes Claude Code's transcript retention and requires the person's authorization.
+
+Use `python3 scripts/wrapped_local.py decode <code>` to inspect the share code before sharing. It includes a first name and aggregate facts such as top model and agent names. The `versus` and `team` commands can produce draft data from codes the person supplies. Build those drafts with `scripts/build_story.py` and the current page schema.
+
+## Custom workflow
+
+Use provider exports, request logs or GitHub data when the person requests a custom story. Use the local collector's usage and request files as additional inputs when available. Check overlap between sources before combining them. Read the rest of this guide only for the custom workflow.
 
 ## Step 1. Ask only for the data (one question at a time)
 
@@ -53,7 +69,7 @@ Ask these in order, one per message. Use tappable choices where the tool allows,
 1. **Your name as it should appear, and your GitHub username.**
 2. **Which AI providers did you use this year?** Multi-select: Claude (Anthropic), OpenAI, Grok (xAI), Gemini (Google), AWS Bedrock, Azure OpenAI, a router such as OpenRouter, other.
 3. **For each provider, a usage export,** plus what identifies your own usage in it (your API key names, email, project or workspace), because org exports include everyone. See "AI usage" for where each export lives. Never ask anyone to paste a key into the chat.
-4. **Your request logs** (an observability tool, AgentFlow run logs or cloud logs), with a timestamp on every request and, if possible, the prompt text. Explain why they matter: four of the thirteen pages in the video need them. Timestamps power AI hours and busiest day; prompt text powers please and thank you and the most frustrating moment. Prompt text is only counted and compared on this machine; no prompt is ever stored, quoted or shown. Without logs the video drops those pages and runs about 50 seconds. Also ask for **your assistant's question log** if they have one (most-asked question, full story only).
+4. **Your request logs** (an observability tool such as Langfuse or LangSmith, or cloud logs), with a timestamp on every request and, if possible, the prompt text. Explain why they matter: four of the thirteen pages in the video need them. Timestamps power AI hours and busiest day; prompt text powers please and thank you and the most frustrating moment. Prompt text is only counted and compared on this machine; no prompt is ever stored, quoted or shown. Without logs the video drops those pages and runs about 50 seconds. Also ask for **your assistant's question log** if they have one (most-asked question, full story only).
 5. **Three quick story questions,** one at a time:
    - What was the first thing you built or shipped with AI this year, and roughly when?
    - What was your favorite moment of the year?
@@ -78,7 +94,7 @@ Ask once whether any usage is counted twice (for example Claude called through B
 ### Run it
 
 ```bash
-python3 <skill>/scripts/ai_usage.py --year <year> --tz America/New_York --out out/ai \
+python3 <skill>/scripts/ai_usage.py --year <year> --tz <IANA-zone> --out out/ai \
   --usage claude:<file> --usage openai:<file> --usage grok:<file> \
   --mine <their key name, email or project> [--mine ...] \
   [--logs <request logs>] [--assistant <question log>] [--launches <launch dates json>]
@@ -93,7 +109,7 @@ It reads CSV, JSON and JSONL in each provider's usual shapes (including the Anth
 | Result | Page | Needs |
 |---|---|---|
 | Tokens processed | `bigNumber` (eyebrows like "Nice", "Bravo", "That's a lot of thinking") | usage exports |
-| Tokens as novels | `statement` ("That's about 240,000 novels", a rough comparison) | usage exports |
+| Tokens as novels | `statement` with the approximate novel count | usage exports |
 | Busiest day (prompts) | `heatmap` (the year as a grid of days fills in January to December, the busiest square pulses with a soft glow, the camera zooms into it, then a row of day tiles slides in and stops on that day while its neighbors dim, and the prompt count rolls up below) | request logs with timestamps. Skipped without logs |
 | Please and thank you | `manners` (two counters stacked, "please" and "thank you", roll up while small hearts pop out and float away, then "The models appreciate it.") | request logs with prompt text; counted on the person's machine and no prompt text is stored. Skipped if fewer than 10 |
 | Loyal or juggler | `gauge` (a half circle gauge draws in with Juggler on the left and Loyal on the right (the left word is `otherWord` in the page data), the needle sweeps back and forth twice, then snaps to the person's spot with a springy wobble; the result word lands in big Mint type with one line of proof) | usage exports: the top model's share of tokens (all on one model reads Loyal, spread evenly reads Juggler). Comes right after the model countdown |
@@ -155,21 +171,6 @@ Turn the three story answers into pages:
 | Favorite moment | `statement` (one line in their words, tightened, plus a quip) |
 | Proudest build | `cover` ("Your Top Build", the name as the title, a one-line caption) |
 
-## Partnerships
-
-Every ES Wrapped includes the `partners` page in place of Spotify's album crate: "4 partnerships shipped this year / Dig through the crate." Each sleeve shows a partner's official badge with a crew character peeking over the edge and a sticker with the partner tier. Confetti bursts as each sleeve comes to the front, and the page ends with every badge fanned out together.
-
-The list lives in `assets/partners/partners.json` and is the same for everyone:
-
-| Partner | Sticker | Badge file |
-|---|---|---|
-| SpaceX Super Intelligence | Transformation Partner | `spacexsi-transformation-partner-dark.svg` |
-| OpenAI | OpenAI Select Partner | `openai-select-partner-badge.svg` |
-| Anthropic | Partner | none yet (name in type) |
-| Databricks | Partner | none yet (name in type) |
-
-To add a badge, put the official file from the Partners folder in Drive into `assets/partners/`, set `logo` (and `logoWidth` if it looks too big or small) in `partners.json`, and correct the sticker wording to the partner's approved tier name. OpenAI's social guidance allows the Select Partner badge on LinkedIn, used as provided.
-
 ## Step 2. The fact sheet
 
 - Show `out/ai/fact-sheet.md` and `out/eng/fact-sheet.md` together, plus the three story answers as you'll use them. Every number says how it was counted.
@@ -184,7 +185,7 @@ Start from `out/ai/pages-draft.json` and `out/eng/pages-draft.json`. Polish the 
 2. `moment`: their first AI build (from the story answer) or first model call
 3. AI usage: `bigNumber` tokens, `statement` novels, `hours` AI hours (if logs), `months` biggest month, `heatmap` busiest day by prompts (if logs), `weekday` best day of the week, `weekend` hardest weekend, `manners` please and thank you (if logs), `reveal` read to write ratio, `interlude`, `countdown` top models, then `gauge` loyal or juggler, `adopter` early adopter (if launch dates are filled in), `retry` most frustrating moment (if logs) (opens with "Let's look at your model mix"; each model is announced over a full-screen band scene with a crew character), `reveal` longest prompt (if logs), one `statement` (cache or night share)
 4. Engineering: `counter` contributions, `bigNumber` commits (use a different `numberStyle` from the token page), `statement` pull requests, `reveal` streak, `mix` languages
-5. `partners`: ES's partnerships this year (always included, see "Partnerships")
+5. Your agents at work (if agent logs were collected): the compatible pages from `out/local/pages-draft.json`. Use `bigNumber` for the AI-pilled score when it is available
 6. Moments: `statement` favorite moment, `cover` proudest build, `statement` cost win (if there is one)
 7. Close: `marquee` (rows of crew characters streaming across while three plain phrases about their habits appear in the big wide type, one with their own number, ending on "Your model personality is..."), `crewReveal` (their character pops out of a glowing laptop, then the name lands), `summary`, `finale`
 
@@ -212,7 +213,7 @@ python3 <skill>/scripts/build_story.py wrapped.json out/es-wrapped-<year>.html
 python3 <skill>/scripts/render_outputs.py out/es-wrapped-<year>.html out --cards --preview
 ```
 
-Look at `out/preview.png`, which has one frame of every page. Check that no text is cut off or overlapping, every line keeps clear space from the left and right edges (the template shrinks any line that comes within 96px of an edge, but a very long single word can still look cramped, so shorten it in the data), long names fit (shorten them in the data if not), the backgrounds vary and stay clear of text, and the summary matches the fact sheets. Fix and rebuild until it's clean, then render the video (about 6 to 8 minutes on a two-core machine):
+Look at `out/preview.png`, which has one frame of every page. Check that no text is cut off or overlapping, every line keeps clear space from the left and right edges (the template shrinks any line that comes within 96px of an edge, but a very long single word can still look cramped, so shorten it in the data), long names fit (shorten them in the data if not), the backgrounds vary and stay clear of text, and the summary matches the fact sheets. Fix and rebuild until it's clean, then render the video (a few minutes):
 
 ```bash
 python3 <skill>/scripts/build_story.py wrapped.json out/es-wrapped-highlights.html --highlights
@@ -221,14 +222,14 @@ python3 <skill>/scripts/render_outputs.py out/es-wrapped-highlights.html out --v
 
 Every page plays at a relaxed pace (the story data can set `"pace"`; the default 0.85 runs everything about 15 percent slower than the raw timings, so each move gets an extra 200 to 500ms). A number always lands before the line under it appears, and big lines are fitted inside the side padding.
 
-The video is always the highlights cut, about 95 seconds, because LinkedIn viewers drop off on long videos. It keeps 13 pages and plays some of them faster: intro, tokens (with the novels line merged in), AI hours, busiest day, hardest weekend, the model countdown, please and thank you, loyal or juggler, most frustrating moment, the personality drumroll and reveal, summary and finale. Pages missing from someone's story are simply skipped. The tap-through story and the share cards keep every page. Only make a full-length video if the person asks for one.
+The video uses the highlights cut. The builder keeps a subset of the supported pages and folds the novel comparison into the token slide when present. The page mix and length depend on the available facts.
 
 ## Step 5. Deliver for LinkedIn
 
-- **Video:** `out/es-wrapped.mp4` (1080x1920, with the ES Wrapped music). LinkedIn plays vertical video in the feed and on mobile, muted until the viewer taps for sound, so every page must still read without audio. Use `--no-music` only if someone asks for a silent copy.
-- **Feed cards:** the 1080x1350 cards from `out/cards/feed/`, best as a carousel: intro, tokens, top model, model mix, commits, personality, summary. Offer the full set.
-- **Web story:** if the session can publish artifacts, publish the built HTML as an artifact so the person has a private link to share when ready. Otherwise send the HTML file.
-- Ask before uploading anything to Drive or posting anywhere.
+- **Video.** The renderer writes `out/es-wrapped.mp4` at 1080×1920. Use `--no-music` when a silent copy is needed.
+- **Feed cards.** The renderer writes 1080×1350 images under `out/cards/feed/`.
+- **Web story.** Give the person the HTML file or the configured share link after reviewing the story with them.
+- Ask before uploading or posting anything anywhere.
 
 ## Type voices and number styles
 
@@ -254,11 +255,11 @@ The default voice is `extended` (Anybody at full width, weight 800, blur-in by w
 
 ## Brand rules that always apply
 
-- The name is ES Consulting and the URL is esconsulting.io. No Acorn AI name, wordmark or rebrand mention.
+- The name is ES Consulting and the URL is esconsulting.io.
 - No client names, ever.
 - Logos come only from `assets/logos`. They are never stretched, recolored, outlined or rotated. The template only fades and moves them.
 - Colors: Green Ink, Mint, Fashion White and Forest Green lead. Forest Green is never a full-page background.
-- Type: ES Wrapped is an approved exception to the Geist-only rule, so it can match Spotify's very wide face. Use only the fonts in `assets/fonts`. Geist stays the face for small text, labels and the footer. Other ES work stays on Geist.
+- Type: use only the fonts in `assets/fonts`. Geist is the face for small text, labels and the footer.
 - Text never touches the frame. Every line keeps at least 96px from the left and right edges of the 1080px frame. The template enforces this when it builds, so never override it with a fixed larger font size.
 - The video and share cards have no back or sound buttons. Those only exist in the tap-through story, where back works.
 - On the interlude page the crew are built as solid 3D characters: stacked layers give them thickness, a shine moves across the face as they turn, and a soft shadow sits on the ground under them. Keep this look when adding new floating crew.
