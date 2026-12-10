@@ -2,7 +2,7 @@
 
 Turn your local coding-agent usage into a personal year-in-review: a tap-through story, a short video with music, and share cards.
 
-AgentWrapped reads Claude Code and Codex logs locally, and can include a Cursor usage CSV. It produces a fact sheet alongside the story so you can check every number. It carries the Codex fork-history counting fix and accepts privacy-preserving manners counters without storing prompt text.
+AgentWrapped reads Claude Code and Codex logs locally, and can include a Grok Build (Cursor) usage CSV. It produces a fact sheet alongside the story so you can check every number. It carries the Codex fork-history counting fix and accepts privacy-preserving manners counters without storing prompt text.
 
 This licensing proposal uses [Apache-2.0](LICENSE) for project code and documentation, with a separate [ES branding policy](BRANDING.md). The ES reference appearance stays in place: the proposed asset permission would let people make and share ES-branded Wrapped outputs, without granting general use of the ES identity. That asset permission is a review draft and is not yet operative. Fonts, partner marks and music retain separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md).
 
@@ -11,21 +11,23 @@ This licensing proposal uses [Apache-2.0](LICENSE) for project code and document
 Run this in a terminal on the computer where your agent logs are stored. You need Node.js with npm, Git, and Python 3.11 or newer.
 
 ```sh
-npx github:esconsulting-io/AgentWrapped --name "Your name"
+npx github:esconsulting-io/AgentWrapped --name "Your name" --cursor-browser
 ```
+
+When Grok Build (Cursor) is detected, this requests a usage CSV through your browser. You may need to sign in. Remove `--cursor-browser` to skip the download.
 
 On Windows, use PowerShell. If it blocks `npx.ps1`, use `npx.cmd` in place of `npx`.
 
-To use an agent in the ChatGPT desktop app, switch to **Codex** and choose **Local**. Claude Code and Cursor can also run the command locally. Paste this prompt as text in the composer.
+To use an agent in the ChatGPT desktop app, switch to **Codex** and choose **Local**. Claude Code and Grok Build (Cursor) can also run the command locally. Paste this prompt as text in the composer.
 
 ```text
-Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run npx github:esconsulting-io/AgentWrapped --name "Your name" in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.
+Make my AgentWrapped in a local Codex, Claude Code, or Grok Build (Cursor) session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run npx github:esconsulting-io/AgentWrapped --name "Your name" --cursor-browser in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.
 ```
 
-The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Once the package is published, you can run it with `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
+The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Once the package is published, you can use `npx @esconsulting/agentwrapped` with the same flags. The command builds into `./agentwrapped` and opens the story. Use `--help` to list all flags. From a checkout, run:
 
 ```sh
-python3 scripts/make_wrapped.py --name "Your name" --no-render --open
+python3 scripts/make_wrapped.py --name "Your name" --no-render --open --cursor-browser
 ```
 
 In Windows PowerShell, use `py -3` in place of `python3` if Python is installed through the Windows launcher.
@@ -57,7 +59,7 @@ Output goes to the gitignored `out/` directory:
 ## Options
 
 ```sh
-# Include a Cursor export you downloaded yourself. This does not open your browser.
+# Use a Grok Build (Cursor) export you already downloaded.
 python scripts/make_wrapped.py --name "Your name" --cursor-csv /path/to/usage.csv
 
 # Supply your own weekly estimate. The fact sheet records its source separately.
@@ -76,7 +78,7 @@ python scripts/make_wrapped.py --no-video --no-music
 
 `--year`, `--tz` and `--out` select the reporting period, time zone and output directory. The default year is the current year. The default time zone uses the machine's IANA zone when available, otherwise `TZ` or UTC. UTC works without a time-zone database. On Windows, install `tzdata` in the same Python environment to use a named zone such as `America/New_York` (`py -3 -m pip install tzdata` if you use the Windows launcher). For a name change, recollect with `--name` so the story and share code stay consistent.
 
-Cursor browser export is **opt-in** through `--cursor-browser`. It opens cursor.com in your existing browser and waits for a CSV in Downloads; interactive sign-in may be necessary. Use `--cursor-csv` for a browser-free run. `--cursor-note` adds a coverage/freshness note when reusing an export.
+The quick-start examples include `--cursor-browser`. The CLI opens cursor.com only when you pass that flag and it detects Grok Build (Cursor). Use `--cursor-csv` to read a CSV you already have. `--cursor-note` adds a coverage or freshness note when reusing an export.
 
 `--remember` opts into the collector's local `~/.es-wrapped` token ledger. The main command disables that ledger by default. The standalone `wrapped_local.py` collector retains its legacy defaults; pass `--no-remember` when invoking it directly if you do not want a ledger.
 
@@ -105,10 +107,10 @@ Because the code lives in the fragment, link previews on LinkedIn and elsewhere 
 
 - Codex's cumulative database totals include inherited fork history. They are checked against cumulative session snapshots; only deduplicated events contribute usage. Database-only totals with an unknown inheritance baseline are excluded and noted.
 - The original thread header determines whether prompts and replies belong to a person or a subagent. Copied parent metadata cannot change that role.
-- Some deleted Claude history is approximated from its local ledger. Cursor exports may cover a smaller date range. Read the fact sheet's coverage and notes before sharing.
+- Some deleted Claude history is approximated from its local ledger. Grok Build (Cursor) exports may cover a smaller date range. Read the fact sheet's coverage and notes before sharing.
 - A weekly-hours override is recorded as a user-provided estimate. It does not rewrite the underlying log estimate or infer a new annual total.
 - Prompt text is read locally to compute counts. Request summaries contain counts, timestamps and salted word hashes. Generated reports still contain personal usage patterns and local source paths; review them before sharing.
-- Nothing in these scripts uploads your logs or reports. The one thing sent is the story's captions and the public facts on the same pages, to the voice server, to write new captions (`--no-voice` turns it off). `--cursor-browser` requests your CSV from Cursor, and `github_stats.py` is an optional separate GitHub reader. Installing rendering dependencies downloads packages and Chromium.
+- Nothing in these scripts uploads your logs or reports. The one thing sent is the story's captions and the public facts on the same pages, to the voice server, to write new captions (`--no-voice` turns it off). `--cursor-browser` requests your Grok Build (Cursor) CSV from cursor.com. `github_stats.py` is an optional separate GitHub reader. Installing rendering dependencies downloads packages and Chromium.
 
 Do not commit raw logs, exports, tokens, personal reports or real usage fixtures. See [SECURITY.md](SECURITY.md).
 

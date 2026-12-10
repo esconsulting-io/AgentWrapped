@@ -73,12 +73,11 @@
   }
 
   // The homepage (no share code after #): a short story that tells a new visitor how to get theirs.
-  // Two ways to start: the command for a terminal, or one sentence for an agent on the same computer
-  // (Claude Code, Codex, Cursor). The sentence carries the exact command, so the agent runs what the page shows.
+  // The local agent prompt carries the same command shown in the terminal option.
   const cleanName = n => (n || "").replace(/[!"$`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
   const nameFlag = "--name";
-  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped ${nameFlag} "${cleanName(n) || "First name"}"`;
-  const PROMPT = n => `Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run ${COMMAND(n)} in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.`;
+  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped ${nameFlag} "${cleanName(n) || "First name"}" --cursor-browser`;
+  const PROMPT = n => `Make my AgentWrapped in a local Codex, Claude Code, or Grok Build (Cursor) session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run ${COMMAND(n)} in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.`;
   const AGENT_LINKS = {
     claude: "claude://code/new?q=",
     codex: "codex://new?prompt=",
@@ -92,7 +91,7 @@
                 { label: "Please don't tell me", reaction: "Too late. Your agents kept receipts." }] },
     { type: "statement", line: "Your agents kept *receipts*", sub: "Every token, every stop, every late-night session. It's all in the logs on your computer.", bg: "swoosh" },
     { type: "marquee", phraseStyle: "clean", phrases: ["Your busiest day", "Your longest leash", "Your management style"], line: "We turn them into...", bg: "calm" },
-    { type: "statement", theme: "mint", line: "Step one: copy one line", sub: "Use the prompt above with Claude Code, Codex or Cursor. Or copy the terminal command.", bg: "corner" },
+    { type: "statement", theme: "mint", line: "Step one: copy one line", sub: "Use the prompt with Claude Code, Codex or Grok Build (Cursor), or copy the terminal command.", bg: "corner" },
     { type: "statement", line: "Step two: watch it *build*", sub: "AgentWrapped reads your usage on your machine and builds your story.", bg: "swoosh" },
     { type: "statement", line: "Step three: send the *link*", sub: "Your story plays right here. The link holds a first name and a few numbers. That's it.", bg: "bands" },
     { type: "crewReveal", crew: "lead", label: "Six management styles", title: "Which one are you?",
