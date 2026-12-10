@@ -13,6 +13,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#050d09;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{display:flex;align-items:center;justify-content:center;font-family:"Geist",system-ui,sans-serif}
+#player{position:relative;z-index:1;display:flex;flex:none;flex-direction:column;align-items:center}
+#stageFrame{display:flex;align-items:center;justify-content:center}
 #stage{position:relative;z-index:1;width:var(--W);height:var(--H);overflow:hidden;background:var(--ink);transform-origin:center center;flex:none}
 .bg{position:absolute;inset:-3%;width:106%;height:106%}
 #grain{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;z-index:40;
@@ -71,11 +73,18 @@ body.render #back,body.render #mute,body.render #pause{display:none}
 #next{position:absolute;left:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:650;color:var(--white);pointer-events:auto;cursor:pointer}
 #next b{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
 #stage.onmint #next{color:var(--ink)}#stage.onmint #next b{background:rgba(14,37,27,.12)}
-#share{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--white);color:#111;font-size:32px;font-weight:700;padding:26px 46px;border-radius:60px;pointer-events:auto;cursor:pointer;white-space:nowrap}
-#stage.onmint #share{background:var(--ink);color:var(--mint)}
-#shareMenu{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:none;flex-direction:column;gap:14px;background:rgba(14,37,27,.92);padding:22px;border-radius:40px;pointer-events:auto;z-index:40;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#shareMenu.on{display:flex}#shareMenu div{background:var(--white);color:#111;font-size:30px;font-weight:700;padding:22px 44px;border-radius:50px;cursor:pointer;white-space:nowrap;text-align:center}
-#shareMenu div.alt{background:transparent;color:var(--white);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+#shareDock{position:relative;z-index:2;padding-top:12px}
+#share{display:block;min-height:44px;background:var(--white);color:var(--ink);font-size:14px;font-weight:700;padding:10px 24px;border-radius:24px;cursor:pointer}
+#shareMenu{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);display:none;flex-direction:column;gap:8px;width:min(240px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;background:var(--ink);padding:12px;border:1px solid rgba(247,243,234,.2);border-radius:20px;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+#share,#shareMenu button{border:0;font-family:inherit;line-height:normal}
+#share:disabled{visibility:hidden}
+#shareMenu.on{display:flex}
+#shareMenu :is(button,a){background:var(--white);color:var(--ink);font-size:14px;font-weight:700;line-height:20px;padding:12px;border-radius:24px;cursor:pointer;text-align:center;text-decoration:none}
+#shareMenu .alt{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+#shareMenu #shLinkedIn{background:var(--mint)}
+#shVideoActions:not([hidden]){display:grid;gap:8px}
+#shVideoHelp{padding:4px;color:var(--white);font-size:13px;line-height:1.4;text-align:center}
+#share:focus-visible,#shareMenu :focus-visible{outline:2px solid var(--white);outline-offset:3px}
 #badge{position:absolute;right:0;bottom:4px;width:84px;height:84px;border-radius:50%;background:var(--white);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Anybody";font-variation-settings:"wdth" 150;font-weight:850;font-size:19px;line-height:1}
 #badge b{font-size:28px}
 #start{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(14,37,27,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--white);cursor:pointer}
@@ -83,7 +92,7 @@ body.render #back,body.render #mute,body.render #pause{display:none}
 #start span{font-size:46px;font-weight:700}#start small{font-size:28px;opacity:.75}
 .render #start{display:none!important}
 #paused{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;font-size:40px;font-weight:600;color:var(--white);background:rgba(14,37,27,.35)}
-.render #next,.render #share,.render #shareMenu,.render #badge,.render #paused,.card-mode .cbtn{display:none!important}
+.render #next,.render #shareDock,.render #badge,.render #paused,.card-mode .cbtn{display:none!important}
 .render .cbtn{pointer-events:none}
 .card-mode #bar{display:none}
 #mute .x{display:none}#mute.off .x{display:inline}#mute.off{opacity:.7}
@@ -148,6 +157,8 @@ body.render #back,body.render #mute,body.render #pause{display:none}
 <div class="desk" id="mark">AgentWrapped <b></b></div><div class="desk" id="count"></div>
 <div class="desk side" id="sPrev" title="Back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="desk side" id="sNext" title="Next"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
 <div class="desk" id="hint"><span><kbd>←</kbd><kbd>→</kbd>move</span><span><kbd>space</kbd>pause</span><span><kbd>1</kbd>–<kbd>4</kbd>answer</span><span>click and hold to pause</span></div>
+<div id="player">
+<div id="stageFrame">
 <div id="stage">
   <canvas class="bg" id="bgA" width="180" height="320"></canvas>
   <canvas class="bg" id="bgB" width="180" height="320"></canvas>
@@ -162,14 +173,26 @@ body.render #back,body.render #mute,body.render #pause{display:none}
   </div>
   <div id="bottom">
     <div id="next"><span>Next</span><b><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></b></div>
-    <div id="share">Share</div>
-    <div id="shareMenu"><div id="shSlide">Share this slide</div><div id="shAll" class="alt">Share the whole story</div></div>
     <div id="badge"><span>TOP</span><b>5</b></div>
     <div id="bar"><i></i></div>
   </div>
   <div id="paused">Paused</div>
   <div id="start"><b><svg width="84" height="84" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4a1 1 0 001.5.86l11.2-7.2a1 1 0 000-1.72L9.5 3.94A1 1 0 008 4.8z"/></svg></b><span>Tap to start</span><small>Sound on</small></div>
   <div id="grain"></div>
+</div>
+</div>
+  <div id="shareDock">
+    <button id="share" type="button" aria-controls="shareMenu" aria-expanded="false" disabled>Share</button>
+    <div id="shareMenu">
+      <button id="shSlide" type="button">Share this slide</button>
+      <button id="shAll" class="alt" type="button">Share the whole story</button>
+      <div id="shVideoActions" hidden>
+        <a id="shVideo" target="_blank" rel="noopener">Open video</a>
+        <a id="shLinkedIn" target="_blank" rel="noopener noreferrer" aria-describedby="shVideoHelp">Post to LinkedIn</a>
+        <p id="shVideoHelp">Edit the caption and use Media to attach the MP4.</p>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 const DATA = /*__DATA__*/null;
@@ -1511,6 +1534,7 @@ T.ask=p=>{
 };
 
 const params=new URLSearchParams(location.search),RENDER=params.get("render")==="1",FORMAT=params.get("format")||"story";
+const shareDock=$("shareDock"),shareButton=$("share"),stageFrame=$("stageFrame");
 if(RENDER)document.body.classList.add("render");
 if(FORMAT==="feed")stage.style.setProperty("--H","1350px");
 const FH=FORMAT==="feed"?1350:1920,FS=FORMAT==="feed"?1350/1920*1.08:1,BLEED_X=-(1080/FS-1080)/2,BLEED_W=1080/FS;
@@ -1555,7 +1579,10 @@ function render(T0){
   $("top").style.opacity=pg.b.noChrome?(pg.d.type==="finale"?1-P(t,3200,500):0):1;$("scrim").style.opacity=$("top").style.opacity;$("top").style.visibility=+$("top").style.opacity<.05?"hidden":"";
   const done=pg.b.done||pg.b.dur*.75,dn=P(t,done,400);
   $("bar").style.opacity=pg.b.noChrome?0:1-(RENDER?0:dn);$("bar").firstElementChild.style.width=(P(t,0,done)*100)+"%";
-  $("next").style.opacity=pg.b.noChrome?0:dn;$("share").style.opacity=pg.b.share?dn:0;$("share").style.pointerEvents=pg.b.share&&dn>.5?"auto":"none";
+  $("next").style.opacity=pg.b.noChrome?0:dn;
+  const shareOpacity=ASSETS.video?1:pg.b.share?dn:0;
+  shareButton.style.opacity=shareOpacity;
+  shareButton.disabled=shareOpacity<=.5;
   if(window.__awCmd)window.__awCmd(pg.d.command?P(t,900,500)*(pg===pages[pages.length-1]?1:1-P(t,pg.b.dur-500,400)):0); // homepage: the command, only on pages that point to it (the last page keeps it, since the story stops there)
   $("badge").style.opacity=pg.b.badge?dn:0;if(pg.b.badge)$("badge").querySelector("b").textContent=pg.b.badge;
 }
@@ -1578,8 +1605,12 @@ window.__ES={ready:ready().then(()=>true),total:()=>total,seek:ms=>render(ms),
   setCardMode:on=>stage.classList.toggle("card-mode",!!on)};
 function fit(){
   // a desktop window gets room around the story; a phone gets the story edge to edge
-  const full=Math.min(innerWidth/1080,innerHeight/FH);WIDE=!RENDER&&FORMAT==="story"&&innerWidth-1080*full>=320;
-  document.body.classList.toggle("wide",WIDE);const k=WIDE?Math.min(innerWidth/1080,(innerHeight-110)/FH):full;
+  const availableHeight=Math.max(1,innerHeight-shareDock.offsetHeight);
+  const full=Math.min(innerWidth/1080,availableHeight/FH);WIDE=!RENDER&&FORMAT==="story"&&innerWidth-1080*full>=320;
+  document.body.classList.toggle("wide",WIDE);
+  const k=WIDE?Math.min(innerWidth/1080,Math.max(1,availableHeight-110)/FH):full;
+  stageFrame.style.width=`${1080*k}px`;
+  stageFrame.style.height=`${FH*k}px`;
   stage.style.transform=`scale(${k})`;
   if(WIDE){const w=1080*k,gap=Math.max(28,Math.min(70,(innerWidth-w)/2-80));sPrev.style.left=(innerWidth-w)/2-gap-60+"px";sNext.style.left=(innerWidth+w)/2+gap+"px"}}
 addEventListener("resize",fit);fit();
@@ -1595,7 +1626,7 @@ if(!RENDER){
   const go=d=>{closeShare();clock=pages[clamp(pageAt(clock)+d,0,pages.length-1)].start};
   // ?p=N opens the story at page N (a link to one slide)
   const startP=+new URLSearchParams(location.search).get("p");if(startP>=1&&startP<=pages.length)clock=pages[startP-1].start;
-  const ui=ev=>ev.target.closest&&ev.target.closest("#share,#shareMenu,#back,#mute,#pause,#next,.opt,#start");
+  const ui=ev=>ev.target.closest&&ev.target.closest("#back,#mute,#pause,#next,.opt,#start");
   let swallow=false;
   stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{held=true;setPaused(true)},260)});
   stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){setPaused(false);return}
@@ -1615,22 +1646,34 @@ if(!RENDER){
   // browsers block sound until the first tap, so the story waits on a "Tap to start" screen; that tap starts the
   // music with page one. If the browser lets it play anyway (a returning visitor), the screen is skipped.
   const gate=$("start");
-  const begin=()=>{if(!gate.classList.contains("on"))return;gate.classList.remove("on");started=true;setPaused(false)};
+  const begin=()=>{if(!gate.classList.contains("on"))return;closeShare();gate.classList.remove("on");started=true;setPaused(false)};
   if(music){paused=true;gate.classList.add("on");music.play().then(()=>{music.pause();begin()}).catch(()=>{})}
   gate.addEventListener("click",begin);
-  addEventListener("keydown",k=>{if(gate.classList.contains("on")){k.preventDefault();k.stopImmediatePropagation();begin()}},true);
+  addEventListener("keydown",k=>{if(gate.classList.contains("on")&&k.key!=="Tab"&&k.key!=="Escape"&&!shareDock.contains(document.activeElement)){k.preventDefault();k.stopImmediatePropagation();begin()}},true);
   addEventListener("keydown",k=>{if(k.key==="ArrowRight"||k.key==="ArrowDown")go(1);if(k.key==="ArrowLeft"||k.key==="ArrowUp")go(-1);
     if(/^[1-9]$/.test(k.key)){const g=pages[pageAt(clock)];if(g.b.pick)g.b.pick(+k.key-1)}
+    if(k.key==="Escape"&&menu.classList.contains("on")){k.preventDefault();closeShare();shareButton.focus()}
+    if(k.key===" "&&shareDock.contains(document.activeElement))return;
     if(k.key===" "){k.preventDefault();closeShare();setPaused(!paused)}});
   // share: this slide (a link that opens at it) or the whole story. The share code after # stays in both.
   const menu=$("shareMenu");let menuPaused=false;
-  function closeShare(){if(!menu.classList.contains("on"))return;menu.classList.remove("on");if(menuPaused){menuPaused=false;paused=false;sound(true)}}
+  function closeShare(){if(!menu.classList.contains("on"))return;const restoreFocus=menu.contains(document.activeElement);menu.classList.remove("on");shareButton.setAttribute("aria-expanded","false");if(restoreFocus)shareButton.focus();if(menuPaused){menuPaused=false;paused=false;sound(true)}}
+  if(ASSETS.video){
+    $("shSlide").hidden=true;
+    $("shAll").hidden=true;
+    const video=$("shVideo");
+    video.href="./"+encodeURIComponent(ASSETS.video);
+    const caption=`I used AgentWrapped to look back at how I worked with AI coding agents in ${DATA.year}. Here's my year in review.`;
+    // LinkedIn's feed route passes the draft text to its compose page.
+    $("shLinkedIn").href=`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
+    $("shVideoActions").hidden=false;
+  }
   // opened from disk, nobody else can open this page: share the hosted link instead (it has no slide numbers)
   const LOCAL=location.protocol==="file:"&&DATA.shareUrl;if(LOCAL)$("shSlide").style.display="none";
   const link=page=>{if(LOCAL)return DATA.shareUrl;const u=new URL(location.href);u.searchParams.delete("p");u.searchParams.delete("v");if(page)u.searchParams.set("p",page);return u.toString()};
   const send=async(el,url,label)=>{try{if(navigator.share){await navigator.share({title:document.title,url});closeShare();return}}catch(e){if(e&&e.name==="AbortError")return}
     try{await navigator.clipboard.writeText(url);el.textContent="Link copied"}catch(e){el.textContent=url}setTimeout(()=>{el.textContent=label;closeShare()},1400)};
-  $("share").addEventListener("click",()=>{if(menu.classList.contains("on"))return closeShare();menu.classList.add("on");if(!paused){paused=true;menuPaused=true;sound(false)}});
+  shareButton.addEventListener("click",()=>{if(menu.classList.contains("on"))return closeShare();menu.classList.add("on");shareButton.setAttribute("aria-expanded","true");if(!paused){paused=true;menuPaused=true;sound(false)}});
   $("shSlide").addEventListener("click",ev=>{ev.stopPropagation();send($("shSlide"),link(pageAt(clock)+1),"Share this slide")});
   $("shAll").addEventListener("click",ev=>{ev.stopPropagation();send($("shAll"),link(0),"Share the whole story")});
 }else window.__ES.ready.then(()=>render(0));

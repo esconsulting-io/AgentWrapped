@@ -234,6 +234,7 @@ def main(argv=None):
             run(sys.executable, HERE / 'render_outputs.py', short, out, '--video',
                 *(['--no-music'] if args.no_music else []))
             (out / 'es-wrapped.mp4').replace(out / f"agentwrapped-{story['year']}.mp4")
+            run(sys.executable, HERE / 'build_story.py', out / 'wrapped.json', full, '--link-video', *quiet)
     print(f'Done: {out}\nStory: {full}\nFacts: {out / "fact-sheet.md"}', flush=True)
     if story.get('shareUrl'):
         print(f"\nYour story, hosted (send this link to anyone):\n  {story['shareUrl']}\n"

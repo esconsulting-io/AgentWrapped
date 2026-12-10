@@ -4,6 +4,7 @@
 Usage:
   python3 build_story.py wrapped.json out/es-wrapped-2026.html               # full story (tap-through, share cards)
   python3 build_story.py wrapped.json out/es-wrapped-highlights.html --highlights   # about 90 seconds, for the video
+  Add --link-video to offer the adjacent agentwrapped-<year>.mp4 in the Share menu.
 
 Everything (fonts, logos, crew icons, images) is inlined so the HTML works
 offline, can be published as an artifact, and can be rendered to video.
@@ -190,8 +191,13 @@ def main():
         print("Cannot build:\n  - " + "\n  - ".join(problems))
         sys.exit(2)
 
+    video = None
+    if "--link-video" in sys.argv:
+        video = f"agentwrapped-{data['year']}.mp4"
+        if not (out.parent / video).is_file():
+            sys.exit(f"Cannot link video: {out.parent / video} does not exist.")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_html(data, music=add_music(out)))
+    out.write_text(render_html(data, music=add_music(out), video=video))
     for w in warnings:
         print("warning:", w)
     print(f"built {out} ({out.stat().st_size // 1024} KB, {len(data['pages'])} pages)")
@@ -211,7 +217,7 @@ def add_music(out):
     return MUSIC_NAME
 
 
-def render_html(data, web=False, music=None):
+def render_html(data, web=False, music=None, video=None):
     """The self-contained story page. With web=True the story data is left out: web/share.js builds it in the
     browser from the share code after #, then runs the player."""
     assets = {
@@ -220,6 +226,7 @@ def render_html(data, web=False, music=None):
         "crew": {c: crew_variants(c) for c in CREW},
         "partners": partner_list(data),
         "music": music,
+        "video": video,
     }
     F = ASSETS / "fonts"
     faces = [  # family, file, weight range, extra descriptors
