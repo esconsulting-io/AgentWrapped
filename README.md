@@ -11,21 +11,23 @@ This licensing proposal uses [Apache-2.0](LICENSE) for project code and document
 Run this in a terminal on the computer where your agent logs are stored. You need Node.js with npm, Git, and Python 3.11 or newer.
 
 ```sh
-npx github:esconsulting-io/AgentWrapped --name "Your name"
+npx github:esconsulting-io/AgentWrapped --name "Your name" --cursor-browser
 ```
+
+When Cursor is detected, this requests a usage CSV through your browser. You may need to sign in. Remove `--cursor-browser` to skip the download.
 
 On Windows, use PowerShell. If it blocks `npx.ps1`, use `npx.cmd` in place of `npx`.
 
 To use an agent in the ChatGPT desktop app, switch to **Codex** and choose **Local**. Claude Code and Cursor can also run the command locally. Paste this prompt as text in the composer.
 
 ```text
-Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run npx github:esconsulting-io/AgentWrapped --name "Your name" in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.
+Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run npx github:esconsulting-io/AgentWrapped --name "Your name" --cursor-browser in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.
 ```
 
-The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Once the package is published, you can run it with `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
+The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Once the package is published, you can use `npx @esconsulting/agentwrapped` with the same flags. The command builds into `./agentwrapped` and opens the story. Use `--help` to list all flags. From a checkout, run:
 
 ```sh
-python3 scripts/make_wrapped.py --name "Your name" --no-render --open
+python3 scripts/make_wrapped.py --name "Your name" --no-render --open --cursor-browser
 ```
 
 In Windows PowerShell, use `py -3` in place of `python3` if Python is installed through the Windows launcher.
@@ -76,7 +78,7 @@ python scripts/make_wrapped.py --no-video --no-music
 
 `--year`, `--tz` and `--out` select the reporting period, time zone and output directory. The default year is the current year. The default time zone uses the machine's IANA zone when available, otherwise `TZ` or UTC. UTC works without a time-zone database. On Windows, install `tzdata` in the same Python environment to use a named zone such as `America/New_York` (`py -3 -m pip install tzdata` if you use the Windows launcher). For a name change, recollect with `--name` so the story and share code stay consistent.
 
-Cursor browser export is **opt-in** through `--cursor-browser`. It opens cursor.com in your existing browser and waits for a CSV in Downloads; interactive sign-in may be necessary. Use `--cursor-csv` for a browser-free run. `--cursor-note` adds a coverage/freshness note when reusing an export.
+The quick-start examples include `--cursor-browser`. The CLI opens cursor.com only when you pass that flag and Cursor is detected. Use `--cursor-csv` to read a CSV you already have. `--cursor-note` adds a coverage or freshness note when reusing an export.
 
 `--remember` opts into the collector's local `~/.es-wrapped` token ledger. The main command disables that ledger by default. The standalone `wrapped_local.py` collector retains its legacy defaults; pass `--no-remember` when invoking it directly if you do not want a ledger.
 

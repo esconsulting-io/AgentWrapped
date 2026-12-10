@@ -77,7 +77,7 @@
   // (Claude Code, Codex, Cursor). The sentence carries the exact command, so the agent runs what the page shows.
   const cleanName = n => (n || "").replace(/[!"$`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
   const nameFlag = "--name";
-  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped ${nameFlag} "${cleanName(n) || "First name"}"`;
+  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped ${nameFlag} "${cleanName(n) || "First name"}" --cursor-browser`;
   const PROMPT = n => `Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run ${COMMAND(n)} in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.`;
   const LANDING = { year: new Date().getFullYear(), company: "ES Consulting", crew: "lead", landing: true, pages: [
     { type: "intro", headline: "AgentWrapped", sub: "Your year with coding agents. Told like a story.", bg: "bands" },
