@@ -1,0 +1,124 @@
+<style>
+  html.aw-home, .aw-home body { height: auto; min-height: 100%; overflow: visible; }
+  .aw-home body { display: block; color: var(--white); user-select: auto; -webkit-user-select: auto; }
+  .aw-home #amb, .aw-home #vig { display: none; }
+  .aw-landing {
+    max-width: 57rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 3rem;
+    text-wrap: pretty;
+  }
+  .aw-landing :is(h1, h2, .aw-intro) { text-wrap: balance; }
+  .aw-brand { display: grid; place-items: center; width: fit-content; min-height: 44px; margin-inline: auto; }
+  .aw-brand img { display: block; width: clamp(9rem, 24vw, 13rem); height: auto; }
+  .aw-landing h1 {
+    margin: .75rem 0 .5rem;
+    color: var(--mint);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: clamp(2.4rem, 7.8vw, 4.75rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+  .aw-intro { max-width: 42rem; color: #d1dbd3; font-size: clamp(1rem, 2vw, 1.125rem); line-height: 1.55; }
+  .aw-name { display: grid; gap: .35rem; width: fit-content; margin: 1.35rem 0 .75rem; font-weight: 600; font-size: .875rem; }
+  .aw-name input {
+    width: min(100%, 15rem);
+    padding: .55rem .7rem;
+    border: 1px solid #577060;
+    border-radius: .55rem;
+    background: var(--ink);
+    color: var(--white);
+    font: 1rem "Geist", system-ui, sans-serif;
+  }
+  .aw-name input::placeholder { color: #aebbb1; }
+  .aw-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .aw-option { min-width: 0; padding: .9rem; border: 1px solid #365244; border-radius: .85rem; background: var(--ink); }
+  .aw-option header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; }
+  .aw-option h2 { font-size: .95rem; font-weight: 700; }
+  .aw-option p { color: #d1dbd3; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .aw-option code { color: var(--mint); font: .8125rem/1.55 "Geist Mono", monospace; }
+  .aw-flag { white-space: nowrap; }
+  .aw-option button, .aw-controls button {
+    min-height: 2.5rem;
+    padding: .35rem .7rem;
+    border: 1px solid var(--mint);
+    border-radius: .45rem;
+    background: transparent;
+    color: var(--mint);
+    font: 650 .8125rem "Geist", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  @media (hover: hover) { .aw-option button:hover, .aw-controls button:hover { background: var(--mint); color: var(--ink); } }
+  .aw-landing :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .aw-copy-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .aw-copy-status.manual { position: static; clip-path: none; width: auto; height: auto; margin-top: .5rem; color: var(--mint); font-size: .875rem; }
+  .aw-demo { margin-top: 1.5rem; }
+  .aw-demo-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-block: .55rem;
+    background: #050d09;
+  }
+  .aw-demo-header h2 { font-size: 1.125rem; }
+  .aw-controls { display: flex; gap: .5rem; }
+  .aw-controls button { min-width: 4.4rem; }
+  .aw-player {
+    position: relative;
+    height: clamp(32rem, 76svh, 48rem);
+    overflow: hidden;
+    border: 1px solid #365244;
+    border-radius: .9rem;
+    background: radial-gradient(ellipse at 50% 45%, #183f2b, var(--ink) 75%);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .aw-player #stage { position: absolute; top: 50%; left: 50%; translate: -50% -50%; touch-action: pan-y; }
+  .aw-player .desk { position: absolute; }
+  .aw-player #mark, .aw-player #pause, .aw-player #mute { display: none; }
+  #aw-story-brand img { pointer-events: auto; }
+  #aw-story-brand:focus-visible img { outline: 4px solid var(--mint); outline-offset: 8px; }
+  @media (max-width: 40rem) {
+    .aw-options { grid-template-columns: 1fr; }
+    .aw-player { height: auto; max-width: 22rem; margin-inline: auto; aspect-ratio: 9 / 16; }
+  }
+</style>
+<main class="aw-landing">
+  <header>
+    <a class="aw-brand" href="https://esconsulting.io/" target="_blank" rel="noopener noreferrer">
+      <img src="__ES_LOGO_ON_INK__" alt="ES Consulting" width="604" height="109">
+    </a>
+    <h1>2026 AgentWrapped</h1>
+    <p class="aw-intro">Turn your year with coding agents into an interactive story. AgentWrapped reads your Claude Code and Codex usage on your computer and can include a Cursor export.</p>
+  </header>
+  <label class="aw-name">First name (optional)
+    <input name="first-name" type="text" maxlength="30" placeholder="Your first name" autocomplete="given-name">
+  </label>
+  <div class="aw-options">
+    <section class="aw-option" aria-labelledby="aw-terminal-title">
+      <header><h2 id="aw-terminal-title">Run in a terminal</h2><button type="button" data-copy="aw-command">Copy command</button></header>
+      <p><code id="aw-command"></code></p>
+    </section>
+    <section class="aw-option" aria-labelledby="aw-agent-title">
+      <header><h2 id="aw-agent-title">Ask your agent</h2><button type="button" data-copy="aw-prompt">Copy prompt</button></header>
+      <p id="aw-prompt"></p>
+    </section>
+  </div>
+  <p class="aw-copy-status" role="status"></p>
+  <section class="aw-demo" aria-labelledby="aw-preview-title">
+    <header class="aw-demo-header">
+      <h2 id="aw-preview-title">Watch the demo</h2>
+      <div class="aw-controls">
+        <button type="button" id="aw-play" aria-controls="stage">Play</button>
+        <button type="button" id="aw-mute" aria-controls="stage">Mute</button>
+      </div>
+    </header>
+    <div class="aw-player" tabindex="0" role="region" aria-label="Interactive AgentWrapped story"></div>
+  </section>
+</main>
