@@ -4,11 +4,11 @@ Turn your local coding-agent usage into a personal year-in-review: a tap-through
 
 AgentWrapped reads Claude Code and Codex logs locally, and can include a Cursor usage CSV. It produces a fact sheet alongside the story so you can check every number. It carries the Codex fork-history counting fix and accepts privacy-preserving manners counters without storing prompt text.
 
-**This repository is private for now.** This licensing proposal uses [Apache-2.0](LICENSE) for project code and documentation, with a separate [ES branding policy](BRANDING.md). The ES reference appearance stays in place: the proposed asset permission would let people make and share ES-branded Wrapped outputs, without granting general use of the ES identity. That asset permission is a review draft and is not yet operative. Fonts, partner marks and music retain separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md).
+This licensing proposal uses [Apache-2.0](LICENSE) for project code and documentation, with a separate [ES branding policy](BRANDING.md). The ES reference appearance stays in place: the proposed asset permission would let people make and share ES-branded Wrapped outputs, without granting general use of the ES identity. That asset permission is a review draft and is not yet operative. Fonts, partner marks and music retain separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md).
 
 ## Quick start
 
-Run this in a terminal on the computer where your agent logs are stored. You need Node.js with npm, Git with access to this private repository, and Python 3.11 or newer.
+Run this in a terminal on the computer where your agent logs are stored. You need Node.js with npm, Git, and Python 3.11 or newer.
 
 ```sh
 npx github:esconsulting-io/AgentWrapped --name "Your name"
@@ -22,7 +22,7 @@ To use an agent in the ChatGPT desktop app, switch to **Codex** and choose **Loc
 Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run npx github:esconsulting-io/AgentWrapped --name "Your name" in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.
 ```
 
-The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Anyone with access to this repository can run them; once the package is published it becomes `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
+The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Once the package is published, you can run it with `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
 
 ```sh
 python3 scripts/make_wrapped.py --name "Your name" --no-render --open
