@@ -22,13 +22,14 @@ Sources
 
 collect writes
   usage-<agent>.jsonl     hourly token rows, ready for ai_usage.py --usage
+  coverage.json          covered date intervals per usage file
   facts.json, fact-sheet.md   every number with how it was counted and which days it covers
   pages-draft.json        draft habit pages in the wrapped.json page format
   code.txt                the share code: about 20 numbers and a first name, nothing else
 """
 import argparse, base64, csv, hashlib, json, os, re, shutil, statistics, subprocess, sys, zlib
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 try:
@@ -36,7 +37,7 @@ try:
 except ImportError:  # pragma: no cover
     ZoneInfo = None
 
-VERSION = "1.0-codex-fix"
+VERSION = "1.1"
 HOME = Path.home()
 FIELDS = ("input", "cache_read", "cache_write", "output", "reasoning")
 AGENTS = {"claude": "Claude Code", "codex": "Codex", "codexdb": "Codex", "cursor": "Cursor", "grok": "Grok Build"}
@@ -68,15 +69,13 @@ def get_tz(name):
             pass
     return datetime.now().astimezone().tzinfo
 
-def pilled_score(tokens, active_days, days_so_far, subagents, leash, n_agents, n_models):
-    """How AI-pilled: four parts of 25 points. Volume (tokens, 100 million to 1 trillion on a log scale), habit (share of
-    days with any agent work, full marks at 70%), delegation (subagents launched and the longest leash), range (agents
-    and model families). Returns (score 0 to 100, level 0 to 4, parts)."""
+def pilled_score(tokens_per_day, active_share, subagents_per_month, leash, n_agents, n_models):
+    """Score token pace, habit, delegation and range. Each part is worth 25 points."""
     import math
     cl = lambda x: max(0.0, min(1.0, x))
-    parts = {"volume": 25 * cl((math.log10(max(tokens, 1)) - 8) / 4),
-             "habit": 25 * cl(active_days / max(1, days_so_far * 0.7)),
-             "delegation": 15 * cl(math.log10(1 + subagents) / 3.5) + 10 * cl(leash / 200),
+    parts = {"volume": 25 * cl((math.log10(max(tokens_per_day * 365, 1)) - 8) / 4),
+             "habit": 25 * cl(active_share / 0.7),
+             "delegation": 15 * cl(math.log10(1 + subagents_per_month) / 2.5) + 10 * cl(leash / 200),
              "range": 10 * cl((n_agents - 1) / 2) + 15 * cl((n_models - 1) / 9)}
     score = round(sum(parts.values()))
     return score, min(4, score // 20), {k: round(v) for k, v in parts.items()}
@@ -152,7 +151,8 @@ class Store:
         self.db_leash = 0
         self.right = Counter()                         # "you're right" said to the person, per agent
         self.logrecs, self.act = [], {}                # for ai_usage.py --logs: prompt records and minutes with model activity
-        self.salt = os.urandom(8)                      # never written out, so the word hashes cannot be reversed  # where prompts came from and which polite words matched
+        self.salt = os.urandom(8)                      # never written out, so the word hashes cannot be reversed
+        self.coverage = {}                             # known token coverage intervals by agent
 
     def local(self, t):
         return t.astimezone(self.tz)
@@ -320,6 +320,8 @@ def scan_claude(S):
             S.activity(t, (i or 0) + (cr or 0) + (cw or 0))
     S.found["claude"] = f"{len(files)} transcript files"
     window = min((S.local(b["first"]).date() for (a, _, _), b in S.buckets.items() if a == "claude"), default=None)
+    today = min(datetime.now(S.tz).date(), datetime(S.year, 12, 31).date())
+    S.coverage["claude"] = [(window, today)] if window else []
 
     # stats-cache.json survives the 30-day cleanup: full-year activity plus a lifetime token ledger
     cache = next((r / "stats-cache.json" for r in roots if (r / "stats-cache.json").exists()), None)
@@ -366,6 +368,18 @@ def scan_claude(S):
                             "output_tokens": round(L.get("outputTokens", 0) * share)})
             n += 1
     if n:
+        # The ledger speaks for the days from its first record (January 1 if it reaches back into last year) to the day
+        # it was last updated. Days between that and the first transcript have no data at all.
+        ledger_days = [date.fromisoformat(r["timestamp"]) for r in S.daily]
+        year_start = date(S.year, 1, 1)
+        ledger_start = year_start if any((d.get("date") or str(year_start)) < str(year_start) for d in dmt) else min(ledger_days)
+        try:
+            ledger_end = date.fromisoformat(last)
+        except ValueError:
+            ledger_end = max(ledger_days)
+        ledger_end = min(ledger_end, today, window - timedelta(days=1) if window else today)
+        if ledger_start <= ledger_end:
+            S.coverage["claude"].append((ledger_start, ledger_end))
         S.notes.append(f"Claude Code: transcripts before {window or 'today'} are no longer on disk (Claude Code deletes old ones). Token counts for those days "
                        "come from Claude Code's own stats-cache.json: its lifetime total per model, shared across days in proportion to its daily "
                        "counts. Year totals are close; single-day figures before that date are approximate.")
@@ -787,7 +801,7 @@ def fetch_cursor(S, out):
         return None
     before = {f: f.stat().st_mtime for f in down.glob("*.csv")}
     print("Asking your browser to download your Cursor usage from cursor.com. No page will open; the file lands in Downloads "
-          "(waiting up to 90 seconds)...", flush=True)
+          "(waiting up to 90 seconds)...", file=sys.stderr, flush=True)
     try:
         subprocess.run(opener.split() + [url] if os.name != "nt" else ["cmd", "/c", "start", "", url], capture_output=True, timeout=20)
     except (OSError, subprocess.SubprocessError):
@@ -868,6 +882,23 @@ def first_name():
     return "" if n.lower() in ("", "root", "user", "admin", "ubuntu", "owner") else n
 
 
+def date_intervals(days):
+    intervals = []
+    for day in sorted(days):
+        if intervals and day == intervals[-1][1] + timedelta(days=1):
+            intervals[-1][1] = day
+        else:
+            intervals.append([day, day])
+    return [[start.isoformat(), end.isoformat()] for start, end in intervals]
+
+
+def usage_day(row, tz):
+    stamp = row["timestamp"]
+    if "T" in stamp:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(tz).date()
+    return date.fromisoformat(stamp[:10])
+
+
 def collect(a):
     a.name = a.name if a.name is not None else first_name()
     tz = get_tz(a.tz)
@@ -884,13 +915,16 @@ def collect(a):
     out0.mkdir(parents=True, exist_ok=True)
     has_cursor = bool(cursor_db()) or (HOME / ".cursor").exists()
     csv_path = a.cursor_csv or (fetch_cursor(S, out0) if a.cursor and has_cursor else None)
+    cursor_full_year = bool(csv_path) and not a.cursor_csv      # we asked cursor.com for January 1 onward
     if csv_path:
         scan_cursor(S, csv_path)
     elif not a.cursor and cursor_db():
         S.notes.append("Cursor is installed but its token usage was not counted. Add --cursor to include it (opens cursor.com's usage export in your browser).")
     scan_grok(S, a.grok_experimental)
     if not S.buckets and not S.daily:
-        sys.exit("\n".join(["note: " + n for n in S.notes] + ["No agent logs found for this year. Run `doctor` to see what was looked for."]))
+        sys.exit("\n".join(["note: " + n for n in S.notes] + ["No agent logs found for this year in " + str(Path.home()) + ". Run `doctor` to see what was looked for.",
+            "This needs the computer where you use Claude Code, Codex or Cursor. If this is a sandbox or cloud container, it has its own empty home folder: "
+            "run it on your own machine instead. Do not substitute sample or made-up numbers."]))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -929,19 +963,61 @@ def collect(a):
             tot["_out"] += r.get("output_tokens", 0)
             by_fam[family(r["model"])] += n
     total = sum(v for k, v in tot.items() if not k.startswith("_"))
-    # which days each agent's token data actually covers on this computer
-    cover = {}
+    # ---------- coverage: the days each agent's token data speaks for ----------
+    y0 = date(a.year, 1, 1)
+    today = min(datetime.now(tz).date(), date(a.year, 12, 31))
     merged = defaultdict(list)
     for agent, rows in by_agent.items():
-        merged["codex" if agent == "codexdb" else agent] += rows
+        if rows:
+            merged["codex" if agent == "codexdb" else agent].extend(rows)
+    covered, ivs_of = {}, {}
     for agent, rows in merged.items():
-        ds = sorted(r["timestamp"][:10] for r in rows)
-        if ds:
-            d0, d1 = (datetime.strptime(x, "%Y-%m-%d") for x in (ds[0], ds[-1]))
-            cover[agent] = f"{AGENTS[agent]} {d0:%b} {d0.day} to {d1:%b} {d1.day}"
-            if d0 > datetime(a.year, 1, 31):
-                S.notes.append(f"{AGENTS[agent]}: the logs on this computer start {d0:%B} {d0.day}. Anything you did with it before then, on another computer, "
-                               "in the cloud or through an API key is not in these numbers.")
+        data_days = {usage_day(r, tz) for r in rows}
+        if agent == "claude" and S.coverage.get("claude"):
+            ivs = S.coverage["claude"]
+        elif agent == "cursor" and cursor_full_year:
+            ivs = [(y0, today)]
+        else:
+            # An imported CSV only establishes a window between its first and last records.
+            ivs = [(min(data_days), max(data_days) if agent == "cursor" else today)]
+        days = set(data_days)
+        for d0, d1 in ivs:
+            d = max(d0, y0)
+            while d <= min(d1, today):
+                days.add(d)
+                d += timedelta(days=1)
+        covered[agent], ivs_of[agent] = days, date_intervals(days)
+    complete = set.intersection(*covered.values()) if covered else set()
+    mixed = len({frozenset(c) for c in covered.values()}) > 1
+    full_year = today >= y0 and all(y0 + timedelta(days=k) in complete for k in range((today - y0).days + 1))
+    fd = lambda d: f"{d:%b} {d.day}"
+    cover = {}
+    for agent, c in covered.items():
+        gaps = (max(c) - min(c)).days + 1 - len(c)
+        cover[agent] = f"{AGENTS[agent]} {fd(min(c))} to {fd(max(c))}" + (f" ({gaps} days missing)" if gaps else "")
+        if min(c) > y0 + timedelta(days=30):
+            S.notes.append(f"{AGENTS[agent]}: the logs on this computer start {min(c):%B} {min(c).day}. Anything you did with it before then, on another computer, "
+                           "in the cloud or through an API key is not in these numbers.")
+    if complete:
+        cmin, cmax = min(complete), max(complete)
+        contiguous = (cmax - cmin).days + 1 == len(complete)
+        common_window = (f"{fd(cmin)} to {fd(cmax)}" if contiguous else
+                         f"{len(complete)} days between {fd(cmin)} and {fd(cmax)}")
+    else:
+        cmin = None
+        common_window = "No overlapping dates"
+    cw_tot = Counter()
+    cw_models = set()
+    for agent, rows in merged.items():
+        for r in rows:
+            if usage_day(r, tz) in complete:
+                cw_tot[agent] += sum(r.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens",
+                                                         "cache_creation_input_tokens", "output_tokens", "total_tokens"))
+                cw_models.add(family(r["model"]))
+    cw_total = sum(cw_tot.values()) or 1
+    (out / "coverage.json").write_text(json.dumps({"year": a.year, "files": {
+        f"usage-{agent}.jsonl": {"label": AGENTS[agent], "intervals": ivs_of["codex" if agent == "codexdb" else agent]}
+        for agent in by_agent if by_agent[agent]}}, indent=1))
 
     # habits: only from transcripts that still exist
     P = S.prompts
@@ -981,12 +1057,18 @@ def collect(a):
     facts = {}
     def fact(fid, label, value, display, how, covers, approx=False):
         facts[fid] = dict(label=label, value=value, display=display, how=how, covers=covers, public=True, approximate=approx)
-    yr = f"January 1 to today ({a.year})"
+    yr = (f"January 1 to today ({a.year})" if full_year else "Everything on record: " + "; ".join(cover.values()))
+    in_win = [d for d in all_days if d in complete]
     fact("total_tokens", "Tokens across local agents", total, human(total) + " tokens",
          "Input, cached input, cache writes and output from every agent log found. ai_usage.py recomputes this from the usage files.", yr, bool(S.daily or S.dbrows))
-    fact("by_agent", "Tokens by agent", {AGENTS[k]: v for k, v in tot.items() if not k.startswith("_")},
-         ", ".join(f"{AGENTS[k]} {v / total:.0%}" for k, v in tot.most_common() if not k.startswith("_")), "Same sum, split by agent", yr, bool(S.daily or S.dbrows))
-    fact("coverage", "Days the token data covers", cover, "; ".join(cover.values()), "First and last day with token data per agent, on this computer only", "this computer")
+    shares = ", ".join(f"{AGENTS[k]} {v / cw_total:.0%}" for k, v in cw_tot.most_common())
+    share_method = (f"Token shares for dates covered by every agent ({common_window})" if complete
+                    else "Agent token shares require overlapping dates")
+    fact("by_agent", "Tokens by agent", {AGENTS[k]: v for k, v in cw_tot.items()},
+         shares or ("No recorded tokens on overlapping dates" if complete else common_window),
+         share_method, common_window, bool(S.daily or S.dbrows))
+    fact("coverage", "Days the token data covers", cover, "; ".join(cover.values()),
+         "Coverage on this computer. Totals include all records. Agent token shares use dates covered by every agent", "this computer")
     fact("active_days", "Days you worked with an agent", len(all_days), f"{len(all_days)} days",
          "Distinct local dates with any agent activity (Claude Code days include its stats ledger)", yr)
     fact("streak", "Longest streak", streak(all_days), f"{streak(all_days)} days in a row", "Longest run of consecutive active dates", yr)
@@ -1028,14 +1110,23 @@ def collect(a):
         S.notes.append("No transcripts with prompts were found, so there are no habit stats.")
 
     # how AI-pilled: one score from volume, habit, delegation and range
-    n_ag = len([k for k in tot if not k.startswith("_")])
-    days_so_far = (min(datetime.now(tz).date(), datetime(a.year, 12, 31).date()) - datetime(a.year, 1, 1).date()).days + 1
-    pscore, plevel, pparts = pilled_score(total, len(all_days), days_so_far, S.c["subagents"], leash, n_ag, len(by_fam))
-    fact("pilled", "How AI-pilled", pscore, f"{pscore} out of 100: {PILLED[plevel]}",
-         f"Four parts of 25 points: volume {pparts['volume']} (tokens on a log scale, 100 million to 1 trillion), habit {pparts['habit']} "
-         f"({len(all_days)} active days of {days_so_far}, full marks at 70%), delegation {pparts['delegation']} ({S.c['subagents']:,} subagents and a leash of {leash:,}), "
-         f"range {pparts['range']} ({n_ag} agents, {len(by_fam)} model families). Levels every 20 points: " + ", ".join(PILLED), yr)
-    facts["pilled"]["level"] = plevel
+    pscore = None
+    if complete:
+        n_days = len(complete)
+        n_agents = len(covered)
+        n_models = len(cw_models)
+        active_share = len(in_win) / n_days
+        pace = sum(cw_tot.values()) / n_days
+        monthly_subagents = S.c["subagents"] * 30 / max(n_days, 30)
+        pscore, plevel, pparts = pilled_score(pace, active_share, monthly_subagents, leash, n_agents, n_models)
+        fact("pilled", "How AI-pilled", pscore, f"{pscore} out of 100: {PILLED[plevel]}",
+             f"Four parts of 25 points. Volume and habit use {common_window}. "
+             f"Volume {pparts['volume']} ({human(pace * 365)} tokens per year at the observed pace), "
+             f"habit {pparts['habit']} ({len(in_win)} active days of {n_days}, {active_share:.0%}), "
+             f"delegation {pparts['delegation']} (about {monthly_subagents:,.0f} subagents per 30 days and a leash of {leash:,}, "
+             f"estimated using recorded agent activity), range {pparts['range']} ({n_agents} agents and {n_models} model families)",
+             common_window, True)
+        facts["pilled"]["level"] = plevel
 
     # draft pages (wrapped.json format). Copy is a first draft.
     pages = []
@@ -1072,9 +1163,12 @@ def collect(a):
         pages.append({"type": "marquee", "phraseStyle": "clean", "phrases": lines, "line": "Your management style is...", "bg": "calm"})
         pages.append({"type": "crewReveal", "crew": crew, "label": "Your management style", "title": title, "why": lines[0] + ". " + lines[2] + ".", "bg": "glow", "_fact": "style"})
 
-    pages.append({"type": "pilled", "score": pscore, "level": plevel,
-                  "detail": f"{human(total)} tokens, {len(all_days)} active days" + (f", {S.c['subagents']:,} subagents" if S.c["subagents"] else "") + ".",
-                  "bg": "rich", "_fact": "pilled"})
+    if pscore is not None:
+        detail = f"A pace of {human(pace * 365)} tokens a year, active {active_share:.0%} of covered days"
+        if monthly_subagents:
+            detail += f", about {monthly_subagents:,.0f} subagents a month"
+        pages.append({"type": "pilled", "score": pscore, "level": plevel, "detail": detail + ".",
+                      "bg": "rich", "_fact": "pilled"})
     top = by_fam.most_common(1)[0][0] if by_fam else ""
     code = encode({"v": 1, "n": clean(a.name or "A friend"), "y": a.year, "t": total, "o": tot["_out"], "d": len(all_days), "s": streak(all_days),
                    "p": np_, "ix": ix, "ll": leash, "pl": polite, "ar": S.c["right"], "sa": S.c["subagents"], "ng": round(night / np_, 3) if np_ else 0,
@@ -1084,7 +1178,8 @@ def collect(a):
     acts = [{"timestamp": k, "kind": "activity", "requests": v[0], "input_tokens": v[1]} for k, v in sorted(S.act.items())]
     (out / "requests.jsonl").write_text("".join(json.dumps(r) + "\n" for r in S.logrecs + acts))
     starts = sorted(r["timestamp"][:10] for rows in by_agent.values() for r in rows[:1])
-    (out / "facts.json").write_text(json.dumps(dict(year=a.year, name=a.name, found=S.found, covered_from=starts[0] if starts else None, no_single_day=bool(S.dbrows), exact_since=window.isoformat() if window and S.daily else None, facts=facts, notes=S.notes, code=code), indent=1, default=str))
+    (out / "facts.json").write_text(json.dumps(dict(year=a.year, name=a.name, found=S.found, covered_from=starts[0] if starts else None, no_single_day=bool(S.dbrows),
+                                                   complete_from=cmin.isoformat() if cmin else None, full_year=full_year, mixed=mixed, exact_since=window.isoformat() if window and S.daily else None, facts=facts, notes=S.notes, code=code), indent=1, default=str))
     (out / "pages-draft.json").write_text(json.dumps(dict(year=a.year, pages=pages), indent=1, ensure_ascii=False))
     md = [f"# Local agent fact sheet, {a.year}", "", "Found: " + "; ".join(f"{AGENTS[k]} ({v})" for k, v in S.found.items()) + ".", "",
           "| Fact | Value | How it was counted | Days covered |", "|---|---|---|---|"]
