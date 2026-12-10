@@ -75,9 +75,10 @@
   // The homepage (no share code after #): a short story that tells a new visitor how to get theirs.
   // Two ways to start: the command for a terminal, or one sentence for an agent on the same computer
   // (Claude Code, Codex, Cursor). The sentence carries the exact command, so the agent runs what the page shows.
-  const cleanName = n => (n || "").replace(/["$`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
-  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped --name "${cleanName(n) || "First name"}"`;
-  const PROMPT = n => `Make my AgentWrapped: run ${COMMAND(n)} on this computer. If it fails, install what it needs (like Python 3.11 or a GitHub sign-in) and run it again, then open the story it makes.`;
+  const cleanName = n => (n || "").replace(/[!"$`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+  const nameFlag = "--name";
+  const COMMAND = n => `npx github:esconsulting-io/AgentWrapped ${nameFlag} "${cleanName(n) || "First name"}"`;
+  const PROMPT = n => `Make my AgentWrapped. Run ${COMMAND(n)} on this computer, then open the story it creates. If the command fails, help me fix the setup and try again.`;
   const LANDING = { year: new Date().getFullYear(), company: "ES Consulting", crew: "lead", landing: true, pages: [
     { type: "intro", headline: "AgentWrapped", sub: "Your year with coding agents. Told like a story.", bg: "bands" },
     { type: "ask", kind: "pick", question: "Quick one. How many tokens do you think you burned this year?", bg: "calm",
@@ -86,66 +87,102 @@
                 { label: "Please don't tell me", reaction: "Too late. Your agents kept receipts." }] },
     { type: "statement", line: "Your agents kept *receipts*", sub: "Every token, every stop, every late-night session. It's all in the logs on your computer.", bg: "swoosh" },
     { type: "marquee", phraseStyle: "clean", phrases: ["Your busiest day", "Your longest leash", "Your management style"], line: "We turn them into...", bg: "calm" },
-    { type: "statement", theme: "mint", line: "Step one: copy one line", sub: "Give it to Claude Code, Codex or Cursor on your computer. Or paste the command in a terminal.", bg: "corner", command: true, duration: 9000 },
-    { type: "statement", line: "Step two: watch it *build*", sub: "It reads your Claude Code, Codex and Cursor logs on your machine. Nothing is uploaded.", bg: "swoosh" },
+    { type: "statement", theme: "mint", line: "Step one: copy one line", sub: "Use the prompt above with Claude Code, Codex or Cursor. Or copy the terminal command.", bg: "corner" },
+    { type: "statement", line: "Step two: watch it *build*", sub: "AgentWrapped reads your usage on your machine and builds your story.", bg: "swoosh" },
     { type: "statement", line: "Step three: send the *link*", sub: "Your story plays right here. The link holds a first name and a few numbers. That's it.", bg: "bands" },
     { type: "crewReveal", crew: "lead", label: "Six management styles", title: "Which one are you?",
       why: "Supervisor, Delegator, Night Shift, Diplomat, Minimalist or Novelist. Your logs already know.", bg: "glow" },
-    { type: "finale", line: "Get yours", sub: "Run the command, or ask your agent to.", bg: "bands", numbers: ["Tokens", "Streaks", "Leash", "Style"], command: true }] };
+    { type: "finale", line: "Get yours", sub: "Run the command above, or ask your agent to.", bg: "bands", numbers: ["Tokens", "Streaks", "Leash", "Style"] }] };
 
-  // the command box, shown by the player on the pages marked command: true: pick terminal or agent, add a first name, one tap to copy
-  function commandDock() {
-    const d = document.createElement("div");
-    d.id = "awcmd";
-    d.innerHTML = '<div class="seg"><button type="button" data-m="ask" class="on">Ask your agent</button><button type="button" data-m="cmd">Terminal</button><i></i></div>' +
-      '<input type="text" maxlength="30" placeholder="Your first name" aria-label="Your first name" autocomplete="given-name">' +
-      '<p class="txt"></p><button type="button" class="copy">Copy</button>';
-    const css = document.createElement("style");
-    css.textContent = "#awcmd{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:12px;opacity:0;pointer-events:none;" +
-      "width:min(420px,calc(100vw - 40px));box-sizing:border-box;padding:14px;border-radius:28px;background:rgba(14,37,27,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);" +
-      "box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 0 0 1px rgba(204,246,100,.18);font-family:Geist,system-ui,sans-serif;color:#F4F1E8;text-align:left}" +
-      "#awcmd *{box-sizing:border-box;margin:0}" +
-      "#awcmd .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(204,246,100,.1)}" +
-      "#awcmd .seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#CCF664;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}" +
-      "#awcmd .seg.cmd i{transform:translateX(100%)}" +
-      "#awcmd .seg button{position:relative;z-index:1;border:0;background:none;padding:9px 0;border-radius:999px;font:600 13px Geist,system-ui,sans-serif;letter-spacing:.01em;color:rgba(204,246,100,.75);cursor:pointer;transition:color .25s}" +
-      "#awcmd .seg button.on{color:#0E251B}" +
-      "#awcmd input{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(204,246,100,.3);border-radius:0;color:#fff;font:600 17px Geist,system-ui,sans-serif;padding:6px 4px 8px;outline:none;transition:border-color .2s}" +
-      "#awcmd input:focus{border-color:#CCF664}#awcmd input::placeholder{color:rgba(244,241,232,.4);font-weight:500}" +
-      "#awcmd .txt{padding:0 4px;font:500 14px/1.5 Geist,system-ui,sans-serif;color:rgba(244,241,232,.9);overflow-wrap:anywhere}" +
-      "#awcmd .txt b{font:500 12.5px/1.5 'Geist Mono',ui-monospace,monospace;color:#CCF664}" +
-      "#awcmd.cmd .txt{font:500 13px/1.5 'Geist Mono',ui-monospace,monospace;color:#CCF664}" +
-      "#awcmd .copy{width:100%;border:0;border-radius:999px;background:#CCF664;color:#0E251B;font:700 15px Geist,system-ui,sans-serif;padding:13px;cursor:pointer;transition:transform .15s}" +
-      "#awcmd .copy:active{transform:scale(.97)}" +
-      "body:not(.wide) #awcmd{bottom:9%;gap:9px;padding:11px}body:not(.wide) #awcmd .seg button{padding:7px 0}body:not(.wide) #awcmd input{font-size:15px;padding:4px 4px 6px}" +
-      "body:not(.wide) #awcmd .txt{font-size:13px;line-height:1.42}body:not(.wide) #awcmd .copy{padding:11px}";
-    document.head.appendChild(css);
-    const txt = d.querySelector(".txt"), input = d.querySelector("input"), copy = d.querySelector(".copy"), seg = d.querySelector(".seg"), tabs = [...seg.querySelectorAll("button")];
-    let mode = "ask";
-    try { input.value = localStorage.getItem("aw-name") || ""; } catch (e) { /* private mode */ }
-    const text = () => (mode === "ask" ? PROMPT : COMMAND)(input.value);
-    const show = () => {
-      d.classList.toggle("cmd", mode === "cmd"); seg.classList.toggle("cmd", mode === "cmd");
-      if (mode === "cmd") { txt.textContent = COMMAND(input.value); return; }
-      // the sentence reads as prose, with the command inside it set in code type
-      const c = COMMAND(input.value), p = PROMPT(input.value), i = p.indexOf(c);
-      txt.textContent = "";
-      txt.append(p.slice(0, i)); const b = document.createElement("b"); b.textContent = c; txt.append(b, p.slice(i + c.length));
+  function showCopyText(element, text) {
+    const start = text.indexOf(nameFlag);
+    const flag = document.createElement("span");
+    flag.className = "aw-flag";
+    flag.textContent = nameFlag;
+    element.replaceChildren(text.slice(0, start), flag, text.slice(start + nameFlag.length));
+  }
+
+  async function copyLandingText(source) {
+    const text = source.textContent;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(source);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const copyPlainText = event => {
+      if (!event.clipboardData) return;
+      event.clipboardData.setData("text/plain", text);
+      event.preventDefault();
     };
-    tabs.forEach(t => t.addEventListener("click", ev => { ev.stopPropagation(); mode = t.dataset.m; tabs.forEach(x => x.classList.toggle("on", x === t)); show(); }));
-    input.addEventListener("input", () => { show(); try { localStorage.setItem("aw-name", cleanName(input.value)); } catch (e) { /* private mode */ } });
-    // typing a name must not pause or skip the story
-    input.addEventListener("keydown", ev => { ev.stopPropagation(); if (ev.key === "Enter") input.blur(); });
-    copy.addEventListener("click", async ev => {
-      ev.stopPropagation();
-      try { await navigator.clipboard.writeText(text()); copy.textContent = mode === "ask" ? "Copied. Paste it to your agent" : "Copied. Paste it in a terminal"; } catch (e) { copy.textContent = "Select it"; }
-      try { localStorage.setItem("aw-copied", "1"); } catch (e) { /* private mode */ }
-      setTimeout(() => { copy.textContent = "Copy"; }, 2200);
+    document.addEventListener("copy", copyPlainText, { once: true });
+    let copied = false;
+    try {
+      // Copy from the page selection during the click so embedded browsers can use their native Copy command.
+      copied = document.execCommand("copy");
+    } catch (e) { /* Try the Clipboard API. */ }
+    finally { document.removeEventListener("copy", copyPlainText); }
+    try {
+      if (!copied) await navigator.clipboard.writeText(text);
+      selection.removeAllRanges();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showLanding() {
+    const content = document.getElementById("aw-landing").content.cloneNode(true);
+    const player = content.querySelector(".aw-player");
+    for (const control of document.querySelectorAll("body > .desk, body > #player")) {
+      player.appendChild(control);
+    }
+
+    const logo = document.createElement("a");
+    logo.id = "aw-story-brand";
+    logo.href = content.querySelector(".aw-brand").href;
+    logo.target = "_blank";
+    logo.rel = "noopener noreferrer";
+    logo.setAttribute("aria-label", "ES Consulting (opens in a new tab)");
+    const inkLogo = player.querySelector("#logoInk");
+    inkLogo.before(logo);
+    logo.append(inkLogo, player.querySelector("#logoPaper"));
+
+    const input = content.querySelector("input");
+    const command = content.querySelector("#aw-command");
+    const prompt = content.querySelector("#aw-prompt");
+    const status = content.querySelector("[role=status]");
+    const show = () => {
+      showCopyText(command, COMMAND(input.value));
+      showCopyText(prompt, PROMPT(input.value));
+    };
+    try { input.value = localStorage.getItem("aw-name") || ""; } catch (e) { /* private mode */ }
+    input.addEventListener("input", () => {
+      show();
+      try { localStorage.setItem("aw-name", cleanName(input.value)); } catch (e) { /* private mode */ }
     });
-    ["pointerdown", "pointerup", "click"].forEach(t => d.addEventListener(t, ev => ev.stopPropagation()));
+
+    for (const button of content.querySelectorAll("[data-copy]")) {
+      const source = content.getElementById(button.dataset.copy);
+      const label = button.textContent;
+      let reset;
+      button.addEventListener("click", async () => {
+        clearTimeout(reset);
+        const copied = await copyLandingText(source);
+        button.textContent = copied ? "Copied" : "Text selected";
+        status.classList.toggle("manual", !copied);
+        status.textContent = copied
+          ? (source === command ? "Terminal command copied." : "Agent prompt copied.")
+          : "Press Command+C or Ctrl+C to copy the selected text.";
+        reset = setTimeout(() => {
+          button.textContent = label;
+          if (copied) status.textContent = "";
+        }, 2200);
+      });
+    }
+
     show();
-    document.body.appendChild(d);
-    window.__awCmd = k => { d.style.opacity = k; d.style.pointerEvents = k > .5 ? "auto" : "none"; if (k < .5 && document.activeElement === input) input.blur(); };
+    document.documentElement.classList.add("aw-home");
+    document.body.prepend(content);
   }
 
   async function decode(code) {
@@ -207,10 +244,7 @@
       catch (e) { console.warn("AgentWrapped: could not read that share code", e); }
     }
     window.__AW_DATA = data;
-    // the command shows until this browser has copied it once; after that the homepage is just the story
-    let copied = false;
-    try { copied = localStorage.getItem("aw-copied") === "1"; } catch (e) { /* private mode */ }
-    if (data === LANDING && !copied) commandDock();
+    if (data === LANDING && new URLSearchParams(location.search).get("render") !== "1") showLanding();
     // the player's own scripts wait as inert blocks until the data is ready, then run in order
     for (const block of document.querySelectorAll("script.aw-main")) {
       const s = document.createElement("script"); s.textContent = block.textContent; document.body.appendChild(s);

@@ -29,6 +29,8 @@ body{display:flex;align-items:center;justify-content:center;font-family:"Geist",
 .h1{font-size:76px}.h2{font-size:60px}.h3{font-size:44px}
 .big{font-family:"Anybody",sans-serif;font-weight:850;font-variation-settings:"wdth" 150;letter-spacing:-0.02em;line-height:1;white-space:nowrap}
 .p{font-size:36px;font-weight:600;line-height:1.45;letter-spacing:.005em}
+.aw-web #pages{text-wrap:pretty}
+.aw-web #pages :is(.h1,.h2,.h3,.hf,.p,.bub,.opt,.rv){text-wrap:balance}
 /* breathing room between a headline and the line under it, everywhere */
 .center>.h1+.p,.center>.h2+.p,.center>.h3+.p,.center>.h1+.h3,.center>.h3+.h1{margin-top:44px!important}
 .center>.h3+.h1.nm,.center>.h3.rk+.h1{margin-top:18px!important}
@@ -1583,7 +1585,6 @@ function render(T0){
   const shareOpacity=ASSETS.video?1:pg.b.share?dn:0;
   shareButton.style.opacity=shareOpacity;
   shareButton.disabled=shareOpacity<=.5;
-  if(window.__awCmd)window.__awCmd(pg.d.command?P(t,900,500)*(pg===pages[pages.length-1]?1:1-P(t,pg.b.dur-500,400)):0); // homepage: the command, only on pages that point to it (the last page keeps it, since the story stops there)
   $("badge").style.opacity=pg.b.badge?dn:0;if(pg.b.badge)$("badge").querySelector("b").textContent=pg.b.badge;
 }
 async function ready(){
@@ -1603,34 +1604,39 @@ async function ready(){
 window.__ES={ready:ready().then(()=>true),total:()=>total,seek:ms=>render(ms),
   cards:()=>{const out=[];pages.forEach((x,i)=>(x.b.cards||[x.b.dur-300]).forEach((c,k,a)=>out.push({name:`${String(i+1).padStart(2,"0")}-${x.d.type}${a.length>1?"-"+(k+1):""}`,time:x.start+Math.min(c,x.b.dur-1)})));return out},
   setCardMode:on=>stage.classList.toggle("card-mode",!!on)};
+const preview=stage.closest(".aw-player");
 function fit(){
-  // a desktop window gets room around the story; a phone gets the story edge to edge
-  const availableHeight=Math.max(1,innerHeight-shareDock.offsetHeight);
-  const full=Math.min(innerWidth/1080,availableHeight/FH);WIDE=!RENDER&&FORMAT==="story"&&innerWidth-1080*full>=320;
+  const width=preview?preview.clientWidth:innerWidth,height=preview?preview.clientHeight:innerHeight;
+  const availableHeight=Math.max(1,height-shareDock.offsetHeight);
+  const full=Math.min(width/1080,availableHeight/FH);WIDE=!RENDER&&FORMAT==="story"&&width-1080*full>=320;
   document.body.classList.toggle("wide",WIDE);
-  const k=WIDE?Math.min(innerWidth/1080,Math.max(1,availableHeight-110)/FH):full;
+  const desktopMargin=preview?84:110;
+  const k=WIDE?Math.min(width/1080,Math.max(1,availableHeight-desktopMargin)/FH):full;
   stageFrame.style.width=`${1080*k}px`;
   stageFrame.style.height=`${FH*k}px`;
   stage.style.transform=`scale(${k})`;
-  if(WIDE){const w=1080*k,gap=Math.max(28,Math.min(70,(innerWidth-w)/2-80));sPrev.style.left=(innerWidth-w)/2-gap-60+"px";sNext.style.left=(innerWidth+w)/2+gap+"px"}}
+  if(WIDE){const w=1080*k,gap=Math.max(28,Math.min(70,(width-w)/2-80));sPrev.style.left=(width-w)/2-gap-60+"px";sNext.style.left=(width+w)/2+gap+"px"}}
 addEventListener("resize",fit);fit();
 if(!RENDER){
-  let clock=0,last=null,paused=false,holdT=null,held=false,sound=()=>{};
-  const setPaused=p=>{paused=p;$("paused").style.display=p?"flex":"none";$("pause").classList.toggle("on",p);$("pause").title=p?"Play":"Pause";sound(!p)};
+  const playControl=$("aw-play"),muteControl=$("aw-mute");
+  let clock=0,last=null,paused=!!preview,holdT=null,held=false,sound=()=>{};
+  const setPaused=p=>{paused=p;const ended=preview&&clock>=total-1;$("paused").style.display=p&&!ended?"flex":"none";$("pause").classList.toggle("on",p);$("pause").title=p?"Play":"Pause";
+    if(playControl)playControl.textContent=ended?"Replay":p?"Play":"Pause";sound(!p)};
   // an ask page waits at its options until you answer (or tap past it)
   const gated=()=>{const g=pages[pageAt(clock)];return g.b.gate!=null&&g.b.chosen()==null&&clock-g.start>=g.b.gate?g:null};
-  const loop=ts=>{if(last!=null&&!paused)clock+=ts-last;last=ts;if(clock>=total-1)clock=total-1;
+  const loop=ts=>{if(last!=null&&!paused)clock+=ts-last;last=ts;if(clock>=total-1){clock=total-1;if(preview&&!paused)setPaused(true)}
     const g=gated();if(g)clock=g.start+g.b.gate;render(clock);requestAnimationFrame(loop)};
   window.__ES.ready.then(()=>requestAnimationFrame(loop));
   // back always goes to the page before (on the first page it starts it again), like a story app
-  const go=d=>{closeShare();clock=pages[clamp(pageAt(clock)+d,0,pages.length-1)].start};
+  const go=d=>{if(preview&&!started)return;closeShare();clock=pages[clamp(pageAt(clock)+d,0,pages.length-1)].start};
   // ?p=N opens the story at page N (a link to one slide)
   const startP=+new URLSearchParams(location.search).get("p");if(startP>=1&&startP<=pages.length)clock=pages[startP-1].start;
-  const ui=ev=>ev.target.closest&&ev.target.closest("#back,#mute,#pause,#next,.opt,#start");
+  const ui=ev=>ev.target.closest&&ev.target.closest("#back,#mute,#pause,#next,.opt,#start,#aw-story-brand");
   let swallow=false;
-  stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{held=true;setPaused(true)},260)});
-  stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){setPaused(false);return}
+  stage.addEventListener("pointerdown",ev=>{if(ui(ev))return;if(menu.classList.contains("on")){closeShare();swallow=true;return}held=false;holdT=setTimeout(()=>{if(!paused){held=true;setPaused(true)}},260)});
+  stage.addEventListener("pointerup",ev=>{if(ui(ev))return;if(swallow){swallow=false;return}clearTimeout(holdT);if(held){held=false;setPaused(false);return}
     const r=stage.getBoundingClientRect();go(ev.clientX-r.left<r.width*.33?-1:1)});
+  stage.addEventListener("pointercancel",()=>{clearTimeout(holdT);if(held){held=false;setPaused(false)}});
   $("pause").addEventListener("click",()=>{closeShare();setPaused(!paused)});
   $("back").addEventListener("click",()=>go(-1));sPrev.addEventListener("click",()=>go(-1));sNext.addEventListener("click",()=>go(1));$("next").addEventListener("click",()=>go(1));
   // music: browsers only allow sound after a tap or key press, so it starts on the first one
@@ -1638,23 +1644,42 @@ if(!RENDER){
   if(music){music.loop=true;music.preload="auto";music.volume=0}else $("mute").style.display="none";
   const fadeTo=(v,then)=>{clearInterval(fadeT);fadeT=setInterval(()=>{const d=v-music.volume;
     if(Math.abs(d)<.04){music.volume=v;clearInterval(fadeT);if(then)then()}else music.volume=Math.min(1,Math.max(0,music.volume+Math.sign(d)*.04))},40)};
-  sound=on=>{if(!music||!started)return;if(on&&soundOn){music.play().then(()=>fadeTo(.75)).catch(()=>{})}else fadeTo(0,()=>music.pause())};
-  const firstGesture=ev=>{if(started||(ev.target.closest&&ev.target.closest("#mute")))return;started=true;sound(!paused)};
+  sound=on=>{if(!music||!started)return;if(on&&soundOn){music.play().then(()=>{if(!paused&&soundOn)fadeTo(.75)}).catch(()=>{})}else fadeTo(0,()=>music.pause())};
+  const inPlayer=ev=>!preview||preview.contains(ev.target);
+  const firstGesture=ev=>{if(preview||started||(ev.target.closest&&ev.target.closest("#mute")))return;started=true;sound(!paused)};
   addEventListener("pointerdown",firstGesture,true);addEventListener("keydown",firstGesture,true);
-  $("mute").addEventListener("click",()=>{if(!started){started=true;soundOn=true}else soundOn=!soundOn;
-    $("mute").classList.toggle("off",!soundOn);$("mute").title=soundOn?"Sound off":"Sound on";if(soundOn)sound(!paused);else if(music)fadeTo(0,()=>music.pause())});
+  const toggleSound=()=>{if(!preview&&!started){started=true;soundOn=true}else soundOn=!soundOn;
+    $("mute").classList.toggle("off",!soundOn);$("mute").title=soundOn?"Sound off":"Sound on";
+    if(muteControl){muteControl.textContent=soundOn?"Mute":"Unmute";gate.querySelector("small").textContent=soundOn?"Sound on":"Muted";if(music)music.muted=!soundOn}
+    if(started)sound(!paused)};
+  $("mute").addEventListener("click",toggleSound);
   // browsers block sound until the first tap, so the story waits on a "Tap to start" screen; that tap starts the
   // music with page one. If the browser lets it play anyway (a returning visitor), the screen is skipped.
   const gate=$("start");
   const begin=()=>{if(!gate.classList.contains("on"))return;closeShare();gate.classList.remove("on");started=true;setPaused(false)};
-  if(music){paused=true;gate.classList.add("on");music.play().then(()=>{music.pause();begin()}).catch(()=>{})}
+  const togglePlayback=()=>{if(preview&&!started){begin();return}closeShare();if(preview&&clock>=total-1)clock=0;setPaused(!paused)};
+  if(preview){
+    gate.classList.add("on");
+    gate.querySelector("span").textContent="Play demo";
+    muteControl.disabled=!music;
+    if(!music)gate.querySelector("small").hidden=true;
+    playControl.addEventListener("click",togglePlayback);
+    muteControl.addEventListener("click",toggleSound);
+  }else if(music){paused=true;gate.classList.add("on");music.play().then(()=>{music.pause();begin()}).catch(()=>{})}
   gate.addEventListener("click",begin);
-  addEventListener("keydown",k=>{if(gate.classList.contains("on")&&k.key!=="Tab"&&k.key!=="Escape"&&!shareDock.contains(document.activeElement)){k.preventDefault();k.stopImmediatePropagation();begin()}},true);
-  addEventListener("keydown",k=>{if(k.key==="ArrowRight"||k.key==="ArrowDown")go(1);if(k.key==="ArrowLeft"||k.key==="ArrowUp")go(-1);
+  addEventListener("keydown",k=>{
+    if(!gate.classList.contains("on")||!inPlayer(k)||k.key==="Tab"||k.key==="Escape"||shareDock.contains(document.activeElement))return;
+    if(preview&&(k.target.closest("a")||(k.key!=="Enter"&&k.key!==" ")))return;
+    k.preventDefault();k.stopImmediatePropagation();begin();
+  },true);
+  addEventListener("keydown",k=>{
+    if(!inPlayer(k))return;
+    if(k.key==="Escape"&&menu.classList.contains("on")){k.preventDefault();closeShare();shareButton.focus();return}
+    if(preview&&k.target.closest("a"))return;
+    if(k.key==="ArrowRight"||k.key==="ArrowDown"){if(preview)k.preventDefault();go(1)}
+    if(k.key==="ArrowLeft"||k.key==="ArrowUp"){if(preview)k.preventDefault();go(-1)}
     if(/^[1-9]$/.test(k.key)){const g=pages[pageAt(clock)];if(g.b.pick)g.b.pick(+k.key-1)}
-    if(k.key==="Escape"&&menu.classList.contains("on")){k.preventDefault();closeShare();shareButton.focus()}
-    if(k.key===" "&&shareDock.contains(document.activeElement))return;
-    if(k.key===" "){k.preventDefault();closeShare();setPaused(!paused)}});
+    if(k.key===" "&&!shareDock.contains(document.activeElement)){k.preventDefault();togglePlayback()}});
   // share: this slide (a link that opens at it) or the whole story. The share code after # stays in both.
   const menu=$("shareMenu");let menuPaused=false;
   function closeShare(){if(!menu.classList.contains("on"))return;const restoreFocus=menu.contains(document.activeElement);menu.classList.remove("on");shareButton.setAttribute("aria-expanded","false");if(restoreFocus)shareButton.focus();if(menuPaused){menuPaused=false;paused=false;sound(true)}}
