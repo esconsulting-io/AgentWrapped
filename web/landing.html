@@ -12,7 +12,7 @@
   .aw-brand { display: grid; place-items: center; width: fit-content; min-height: 44px; margin-inline: auto; }
   .aw-brand img { display: block; width: clamp(9rem, 24vw, 13rem); height: auto; }
   .aw-landing h1 {
-    margin: .75rem 0 .5rem;
+    margin: clamp(1.5rem, 3vw, 2.25rem) 0 .5rem;
     color: var(--mint);
     font-family: "Instrument Serif", Georgia, serif;
     font-size: clamp(2.4rem, 7.8vw, 4.75rem);
@@ -32,12 +32,46 @@
     font: 1rem "Geist", system-ui, sans-serif;
   }
   .aw-name input::placeholder { color: #aebbb1; }
-  .aw-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .aw-options { display: grid; gap: .75rem; }
   .aw-option { min-width: 0; padding: .9rem; border: 1px solid #365244; border-radius: .85rem; background: var(--ink); }
   .aw-option header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; }
   .aw-option h2 { font-size: .95rem; font-weight: 700; }
   .aw-option p { color: #d1dbd3; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
   .aw-option code { color: var(--mint); font: .8125rem/1.55 "Geist Mono", monospace; }
+  .aw-agent-title { margin-bottom: .35rem; }
+  .aw-apps {
+    display: inline-flex;
+    max-width: 100%;
+    margin: .85rem 0;
+    border: 1px solid #577060;
+    border-radius: .55rem;
+    background: #183526;
+  }
+  .aw-app {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .4rem .75rem;
+    color: var(--white);
+    font-size: .875rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .aw-app + .aw-app { border-inline-start: 1px solid #577060; }
+  .aw-app:first-child { border-radius: .49rem 0 0 .49rem; }
+  .aw-app:last-child { border-radius: 0 .49rem .49rem 0; }
+  .aw-app img { flex: none; width: 1rem; height: 1rem; filter: invert(1); }
+  .aw-app-arrow { color: var(--mint); }
+  .aw-app:active { background: #2b5039; }
+  .aw-prompt-box { padding: .7rem .8rem; border: 1px solid #365244; border-radius: .6rem; background: #0b1c14; }
+  .aw-prompt-box h3 { font-size: .875rem; font-weight: 650; text-wrap: balance; }
+  .aw-option .aw-note { margin-top: .45rem; color: #c1cfc5; font-size: .8125rem; }
   .aw-flag { white-space: nowrap; }
   .aw-option button, .aw-controls button {
     min-height: 2.5rem;
@@ -50,7 +84,9 @@
     cursor: pointer;
   }
   @media (hover: hover) { .aw-option button:hover, .aw-controls button:hover { background: var(--mint); color: var(--ink); } }
+  @media (hover: hover) and (pointer: fine) { .aw-app:hover { background: #254633; } }
   .aw-landing :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .aw-landing .aw-app:focus-visible { outline-offset: -3px; }
   .aw-copy-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .aw-copy-status.manual { position: static; clip-path: none; width: auto; height: auto; margin-top: .5rem; color: var(--mint); font-size: .875rem; }
   .aw-demo { margin-top: 1.5rem; }
@@ -85,8 +121,11 @@
   #aw-story-brand img { pointer-events: auto; }
   #aw-story-brand:focus-visible img { outline: 4px solid var(--mint); outline-offset: 8px; }
   @media (max-width: 40rem) {
-    .aw-options { grid-template-columns: 1fr; }
     .aw-player { height: auto; max-width: 22rem; margin-inline: auto; aspect-ratio: 9 / 16; }
+  }
+  @media (max-width: 28rem) {
+    .aw-app { gap: .3rem; padding-inline: .48rem; font-size: .8125rem; }
+    .aw-app-arrow { display: none; }
   }
 </style>
 <main class="aw-landing">
@@ -101,15 +140,30 @@
     <input name="first-name" type="text" maxlength="30" placeholder="Your first name" autocomplete="given-name">
   </label>
   <div class="aw-options">
+    <section class="aw-option" aria-labelledby="aw-agent-title">
+      <h2 id="aw-agent-title" class="aw-agent-title">Ask your agent</h2>
+      <p>Choose a desktop app to open with your prompt ready to review.</p>
+      <div class="aw-apps" role="group" aria-label="Open in a local coding agent">
+        <a class="aw-app" data-agent="claude" aria-label="Open in Claude Code">
+          <img src="__CLAUDE_ICON__" alt="" width="16" height="16">Claude Code <span class="aw-app-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="aw-app" data-agent="codex" aria-label="Open in Codex">
+          <img src="__CODEX_ICON__" alt="" width="16" height="16">Codex <span class="aw-app-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="aw-app" data-agent="cursor" aria-label="Open in Cursor">
+          <img src="__CURSOR_ICON__" alt="" width="16" height="16">Cursor <span class="aw-app-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="aw-prompt-box">
+        <header><h3>Or copy and paste into your local agent</h3><button type="button" data-copy="aw-prompt">Copy prompt</button></header>
+        <p id="aw-prompt"></p>
+        <p class="aw-note">In the ChatGPT desktop app, switch to Codex and choose Local before pasting.</p>
+      </div>
+    </section>
     <section class="aw-option" aria-labelledby="aw-terminal-title">
       <header><h2 id="aw-terminal-title">Run in a terminal</h2><button type="button" data-copy="aw-command">Copy command</button></header>
       <p><code id="aw-command"></code></p>
-      <p>On Windows, use PowerShell. If it blocks <code>npx.ps1</code>, use <code>npx.cmd</code> in its place.</p>
-    </section>
-    <section class="aw-option" aria-labelledby="aw-agent-title">
-      <header><h2 id="aw-agent-title">Ask your agent</h2><button type="button" data-copy="aw-prompt">Copy prompt</button></header>
-      <p>In the ChatGPT desktop app, switch to Codex and choose Local. You can also use Claude Code or Grok Build (Cursor) on this computer. Paste the prompt as text.</p>
-      <p id="aw-prompt"></p>
+      <p class="aw-note">On Windows, use PowerShell. If it blocks <code>npx.ps1</code>, use <code>npx.cmd</code> in its place.</p>
     </section>
   </div>
   <p class="aw-copy-status" role="status"></p>

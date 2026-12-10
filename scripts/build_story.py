@@ -248,9 +248,14 @@ def render_html(data, web=False, music=None):
     if html.count("<script>") != 2:
         raise SystemExit("story-template.html: expected two <script> blocks for the web player")
     html = html.replace("<script>", '<script type="text/x-agentwrapped" class="aw-main">')
-    share = (SKILL / "web" / "share.js").read_text(encoding="utf-8").replace("</", "<\\/")
-    landing = (SKILL / "web" / "landing.html").read_text(encoding="utf-8").replace("__ES_LOGO_ON_INK__", assets["logoInk"])
-    return html.replace("</body>", f'<template id="aw-landing">\n{landing}</template>\n<script>\n{share}\n</script>\n</body>', 1)
+    web_assets = SKILL / "web"
+    share = (web_assets / "share.js").read_text(encoding="utf-8").replace("</", "<\\/")
+    landing = (web_assets / "landing.html").read_text(encoding="utf-8").replace("__ES_LOGO_ON_INK__", assets["logoInk"])
+    icons = web_assets / "icons"
+    for agent in ("claude", "codex", "cursor"):
+        landing = landing.replace(f"__{agent.upper()}_ICON__", data_uri(icons / f"{agent}.svg"))
+    notice = (icons / "LICENSE").read_text(encoding="utf-8")
+    return html.replace("</body>", f'<!-- {notice}-->\n<template id="aw-landing">\n{landing}</template>\n<script>\n{share}\n</script>\n</body>', 1)
 
 
 def build_web(out):

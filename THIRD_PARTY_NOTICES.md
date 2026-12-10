@@ -24,3 +24,7 @@ The ES proposal applies only to approved logo/crew versions in `assets/brand-man
 ## Rendering tools
 
 Playwright and Chromium are installed separately. FFmpeg is an external executable whose applicable license depends on its build. No Playwright, Chromium or FFmpeg binary is vendored here. Follow their own terms when distributing an installer or binary bundle.
+
+## Agent launcher icons
+
+The Claude, Codex and Cursor icons in `web/icons/` come from [Lobe Icons](https://github.com/lobehub/lobe-icons) (`@lobehub/icons-static-svg` 1.107.0). The [MIT license](web/icons/LICENSE) covers the contributed icon files. The brand marks identify the apps and retain their respective owners’ trademark rights.

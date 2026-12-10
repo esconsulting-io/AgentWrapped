@@ -78,6 +78,11 @@
   const nameFlag = "--name";
   const COMMAND = n => `npx github:esconsulting-io/AgentWrapped ${nameFlag} "${cleanName(n) || "First name"}" --cursor-browser`;
   const PROMPT = n => `Make my AgentWrapped in a local Codex, Claude Code, or Grok Build (Cursor) session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run ${COMMAND(n)} in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.`;
+  const AGENT_LINKS = {
+    claude: "claude://code/new?q=",
+    codex: "codex://new?prompt=",
+    cursor: "cursor://anysphere.cursor-deeplink/prompt?text=",
+  };
   const LANDING = { year: new Date().getFullYear(), company: "ES Consulting", crew: "lead", landing: true, pages: [
     { type: "intro", headline: "AgentWrapped", sub: "Your year with coding agents. Told like a story.", bg: "bands" },
     { type: "ask", kind: "pick", question: "Quick one. How many tokens do you think you burned this year?", bg: "calm",
@@ -149,10 +154,14 @@
     const input = content.querySelector("input");
     const command = content.querySelector("#aw-command");
     const prompt = content.querySelector("#aw-prompt");
+    const appLinks = content.querySelectorAll("[data-agent]");
     const status = content.querySelector("[role=status]");
     const show = () => {
       showCopyText(command, COMMAND(input.value));
-      showCopyText(prompt, PROMPT(input.value));
+      const promptText = PROMPT(input.value);
+      showCopyText(prompt, promptText);
+      const encodedPrompt = encodeURIComponent(promptText);
+      for (const link of appLinks) link.href = AGENT_LINKS[link.dataset.agent] + encodedPrompt;
     };
     try { input.value = localStorage.getItem("aw-name") || ""; } catch (e) { /* private mode */ }
     input.addEventListener("input", () => {
