@@ -7,12 +7,17 @@ permissions:
   contents: read
 jobs:
   tests:
-    name: Tests (${{ matrix.python }})
-    runs-on: ubuntu-latest
+    name: Tests (${{ matrix.label || matrix.python }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python: ['3.11', '3.12', '3.13', '3.14']
+        include:
+          - python: '3.12'
+            os: windows-latest
+            label: Windows, 3.12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -20,6 +25,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: python -m compileall -q scripts tests
+      - if: runner.os == 'Windows'
+        run: node bin/agentwrapped.js --help
   render:
     name: Render smoke
     runs-on: ubuntu-latest

@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from zoneinfo import ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('make_wrapped', ROOT / 'scripts/make_wrapped.py')
@@ -33,6 +35,18 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(n=n), self.assertRaises(Exception):
                 cli.weekly_hours(n)
 
+    def test_missing_timezone_data_allows_utc_and_explains_named_zones(self):
+        with patch('report_timezone.ZoneInfo', side_effect=ZoneInfoNotFoundError) as lookup:
+            self.assertEqual(cli.parse_args(['--tz', 'UTC']).tz, 'UTC')
+            lookup.assert_not_called()
+        result = subprocess.run(
+            [sys.executable, '-S', str(ROOT / 'scripts/ai_usage.py'), '--tz', 'America/New_York'],
+            env={**os.environ, 'PYTHONTZPATH': ''}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('install tzdata', result.stderr)
+        self.assertIn('--tz UTC', result.stderr)
+
     def test_synthetic_collection_to_story_and_rebuild_stay_local(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
@@ -53,8 +67,8 @@ class PipelineTests(unittest.TestCase):
             records.append(token(140, 30, 11))
             (sessions / 'rollout-synthetic.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in records))
             env = os.environ.copy()
-            env.update(HOME=tmp, CODEX_HOME=str(codex), CLAUDE_CONFIG_DIR=str(home / '.claude'),
-                       PYTHONDONTWRITEBYTECODE='1')
+            env.update(HOME=tmp, USERPROFILE=tmp, CODEX_HOME=str(codex), CLAUDE_CONFIG_DIR=str(home / '.claude'),
+                       PYTHONDONTWRITEBYTECODE='1', PYTHONTZPATH='')
             out = home / 'report'
             cmd = [sys.executable, str(ROOT / 'scripts/make_wrapped.py'), '--out', str(out), '--no-render', '--no-voice']
             result = subprocess.run(cmd + ['--name', 'Taylor', '--year', '2026', '--tz', 'UTC', '--hours-per-week', '55'],

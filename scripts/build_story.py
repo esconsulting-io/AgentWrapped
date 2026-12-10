@@ -32,7 +32,7 @@ def svg_uri(svg: str) -> str:
 
 
 def crew_variants(name: str) -> dict:
-    src = (ASSETS / "crew" / f"{name}.svg").read_text()
+    src = (ASSETS / "crew" / f"{name}.svg").read_text(encoding="utf-8")
     # Light pages (Mint or white): the original artwork.
     light = src
     # Dark pages: the Forest acorn would vanish on Green Ink, so recolor (approved):
@@ -52,7 +52,7 @@ def partner_list(data):
     src = data.get("partners")
     if src is None:
         f = ASSETS / "partners" / "partners.json"
-        src = json.loads(f.read_text())["partners"] if f.exists() else []
+        src = json.loads(f.read_text(encoding="utf-8"))["partners"] if f.exists() else []
     out = []
     for p in src:
         logo = p.get("logo")
@@ -144,7 +144,7 @@ def main():
         print(__doc__)
         sys.exit(1)
     src, out = Path(args[0]), Path(args[1])
-    data = json.loads(src.read_text())
+    data = json.loads(src.read_text(encoding="utf-8"))
     if "--highlights" in sys.argv:
         data = highlights(data)
     problems, warnings = [], []
@@ -191,7 +191,7 @@ def main():
         sys.exit(2)
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_html(data, music=add_music(out)))
+    out.write_text(render_html(data, music=add_music(out)), encoding="utf-8")
     for w in warnings:
         print("warning:", w)
     print(f"built {out} ({out.stat().st_size // 1024} KB, {len(data['pages'])} pages)")
@@ -215,8 +215,8 @@ def render_html(data, web=False, music=None):
     """The self-contained story page. With web=True the story data is left out: web/share.js builds it in the
     browser from the share code after #, then runs the player."""
     assets = {
-        "logoInk": svg_uri((ASSETS / "logos" / "es-logo-on-ink.svg").read_text()),
-        "logoPaper": svg_uri((ASSETS / "logos" / "es-logo-on-paper.svg").read_text()),
+        "logoInk": svg_uri((ASSETS / "logos" / "es-logo-on-ink.svg").read_text(encoding="utf-8")),
+        "logoPaper": svg_uri((ASSETS / "logos" / "es-logo-on-paper.svg").read_text(encoding="utf-8")),
         "crew": {c: crew_variants(c) for c in CREW},
         "partners": partner_list(data),
         "music": music,
@@ -236,7 +236,7 @@ def render_html(data, web=False, music=None):
     fonts = "".join(
         "@font-face{font-family:'%s';src:url(%s) format('woff2');font-weight:%s;%sfont-display:block}"
         % (fam, data_uri(F / f), w, extra) for fam, f, w, extra in faces)
-    html = (ASSETS / "story-template.html").read_text()
+    html = (ASSETS / "story-template.html").read_text(encoding="utf-8")
     title = "AgentWrapped" if web else f"{data['company']} Wrapped {data['year']}"
     html = html.replace("__TITLE__", title)
     html = html.replace("/*__FONTS__*/", fonts)
@@ -248,8 +248,8 @@ def render_html(data, web=False, music=None):
     if html.count("<script>") != 2:
         raise SystemExit("story-template.html: expected two <script> blocks for the web player")
     html = html.replace("<script>", '<script type="text/x-agentwrapped" class="aw-main">')
-    share = (SKILL / "web" / "share.js").read_text().replace("</", "<\\/")
-    landing = (SKILL / "web" / "landing.html").read_text().replace("__ES_LOGO_ON_INK__", assets["logoInk"])
+    share = (SKILL / "web" / "share.js").read_text(encoding="utf-8").replace("</", "<\\/")
+    landing = (SKILL / "web" / "landing.html").read_text(encoding="utf-8").replace("__ES_LOGO_ON_INK__", assets["logoInk"])
     return html.replace("</body>", f'<template id="aw-landing">\n{landing}</template>\n<script>\n{share}\n</script>\n</body>', 1)
 
 
@@ -257,7 +257,7 @@ def build_web(out):
     """web/: the static share player. Host the one file anywhere; links look like <url>#W26.xxxx"""
     out.parent.mkdir(parents=True, exist_ok=True)
     html = render_html({"year": 0, "company": "AgentWrapped", "pages": []}, web=True, music=add_music(out))
-    out.write_text(html)
+    out.write_text(html, encoding="utf-8")
     print(f"built share player {out} ({out.stat().st_size // 1024} KB)")
 
 

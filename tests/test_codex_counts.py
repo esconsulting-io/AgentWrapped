@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
-from zoneinfo import ZoneInfo
+from datetime import timezone
 
 spec = importlib.util.spec_from_file_location('wrapped_local', Path(__file__).resolve().parents[1] / 'scripts/wrapped_local.py')
 w = importlib.util.module_from_spec(spec)
@@ -38,7 +38,7 @@ class CodexCounts(unittest.TestCase):
         self.addCleanup(self.config.stop)
 
     def store(self):
-        return w.Store(2026, ZoneInfo('UTC'))
+        return w.Store(2026, timezone.utc)
 
     def file(self, sid, events):
         d = self.root / 'sessions'

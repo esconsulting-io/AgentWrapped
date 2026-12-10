@@ -4,27 +4,31 @@ Turn your local coding-agent usage into a personal year-in-review: a tap-through
 
 AgentWrapped reads Claude Code and Codex logs locally, and can include a Cursor usage CSV. It produces a fact sheet alongside the story so you can check every number. It carries the Codex fork-history counting fix and accepts privacy-preserving manners counters without storing prompt text.
 
-**This repository is private for now.** This licensing proposal uses [Apache-2.0](LICENSE) for project code and documentation, with a separate [ES branding policy](BRANDING.md). The ES reference appearance stays in place: the proposed asset permission would let people make and share ES-branded Wrapped outputs, without granting general use of the ES identity. That asset permission is a review draft and is not yet operative. Fonts, partner marks and music retain separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md).
+This licensing proposal uses [Apache-2.0](LICENSE) for project code and documentation, with a separate [ES branding policy](BRANDING.md). The ES reference appearance stays in place: the proposed asset permission would let people make and share ES-branded Wrapped outputs, without granting general use of the ES identity. That asset permission is a review draft and is not yet operative. Fonts, partner marks and music retain separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [public-release checklist](docs/public-release.md).
 
 ## Quick start
 
-One command, with Node and Python 3.11 or newer (both come with most Macs):
+Run this in a terminal on the computer where your agent logs are stored. You need Node.js with npm, Git, and Python 3.11 or newer.
 
 ```sh
 npx github:esconsulting-io/AgentWrapped --name "Your name"
 ```
 
-Not a terminal person? Give this sentence to an agent that runs on your computer (Claude Code, including the Code tab in the Claude desktop app, Codex or Cursor). A web chat can't read your local logs. The agent runs the same command and installs anything missing:
+On Windows, use PowerShell. If it blocks `npx.ps1`, use `npx.cmd` in place of `npx`.
+
+To use an agent in the ChatGPT desktop app, switch to **Codex** and choose **Local**. Claude Code and Cursor can also run the command locally. Paste this prompt as text in the composer.
 
 ```text
-Make my AgentWrapped: run npx github:esconsulting-io/AgentWrapped --name "Your name" on this computer. If it fails, install what it needs (like Python 3.11 or a GitHub sign-in) and run it again, then open the story it makes.
+Make my AgentWrapped in a local Codex, Claude Code, or Cursor session. If this is ChatGPT Work or a cloud chat, stop and direct me to Codex in Local mode. Run npx github:esconsulting-io/AgentWrapped --name "Your name" in the local terminal and open the story it creates. If the command fails, show me the error and ask before installing anything.
 ```
 
-The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Anyone with access to this repository can run them; once the package is published it becomes `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
+The homepage, [wrapped.esconsulting.io](https://wrapped.esconsulting.io/), has both with your first name filled in. Once the package is published, you can run it with `npx @esconsulting/agentwrapped`. It builds into `./agentwrapped` and opens the story, and passes any flag below through (`--help` lists them). From a checkout, the same thing is:
 
 ```sh
 python3 scripts/make_wrapped.py --name "Your name" --no-render --open
 ```
+
+In Windows PowerShell, use `py -3` in place of `python3` if Python is installed through the Windows launcher.
 
 Collection, analysis and HTML generation use only the Python standard library. That reads your agent logs, builds the story and opens it in your browser, in a few seconds and with nothing to install. The story is interactive: it stops to ask you things ("How many tokens do you think you went through?", "Be honest. How often do you hit stop?") and the next page shows what your logs say. `--no-questions` leaves those pages out.
 
@@ -70,7 +74,7 @@ python scripts/make_wrapped.py --no-render
 python scripts/make_wrapped.py --no-video --no-music
 ```
 
-`--year`, `--tz` and `--out` select the reporting period, time zone and output directory. The default year is the current year; the default time zone uses the machine's IANA zone when available, otherwise `TZ` or UTC. For a name change, recollect with `--name` so the story and share code stay consistent.
+`--year`, `--tz` and `--out` select the reporting period, time zone and output directory. The default year is the current year. The default time zone uses the machine's IANA zone when available, otherwise `TZ` or UTC. UTC works without a time-zone database. On Windows, install `tzdata` in the same Python environment to use a named zone such as `America/New_York` (`py -3 -m pip install tzdata` if you use the Windows launcher). For a name change, recollect with `--name` so the story and share code stay consistent.
 
 Cursor browser export is **opt-in** through `--cursor-browser`. It opens cursor.com in your existing browser and waits for a CSV in Downloads; interactive sign-in may be necessary. Use `--cursor-csv` for a browser-free run. `--cursor-note` adds a coverage/freshness note when reusing an export.
 

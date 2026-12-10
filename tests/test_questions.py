@@ -89,7 +89,7 @@ class ShareTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(ROOT / 'scripts/build_story.py'), '--web', str(out)],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            html = out.read_text()
+            html = out.read_text(encoding='utf-8')
             self.assertIn('window.__AW_DATA', html)
             self.assertIn('DecompressionStream', html)
             self.assertEqual(html.count('class="aw-main"'), 2)
