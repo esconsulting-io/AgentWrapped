@@ -1,6 +1,6 @@
 ---
 name: es-wrapped
-description: Build an ES Consulting AI year-in-review from local Claude Code, Codex, or Cursor usage, with optional provider exports and GitHub activity for a custom story. Use for AgentWrapped, ES Wrapped, or an AI usage recap with a web story, video, or share cards.
+description: Build an ES Consulting AI year-in-review from local Claude Code, Codex, or Grok Build (Cursor) usage, with optional provider exports and GitHub activity for a custom story. Use for AgentWrapped, ES Wrapped, or an AI usage recap with a web story, video, or share cards.
 ---
 
 # ES Wrapped
@@ -14,21 +14,23 @@ Read [README.md](README.md) for installation and the current CLI, [references/da
 Run on the computer where the person uses their coding agents. Use the requested year and time zone when supplied. The CLI can infer a first name locally, and `--name` lets the person set it.
 
 ```bash
-python3 scripts/make_wrapped.py --no-render --no-voice --share-url ''
+python3 scripts/make_wrapped.py --no-render --no-voice --share-url '' --cursor-browser
 ```
 
-This writes the HTML story, editable `out/wrapped.json`, combined `out/fact-sheet.md`, and separate collector and analyzer results under `out/local` and `out/ai`. Add `--open` if the person wants to open the story in their browser. The command only uses local inputs with these options.
+This writes the HTML story, editable `out/wrapped.json`, combined `out/fact-sheet.md`, and separate collector and analyzer results under `out/local` and `out/ai`. Add `--open` if the person wants to open the story in their browser.
+
+When sharing the quick-start command, use `npx github:esconsulting-io/AgentWrapped --name "Your name" --cursor-browser`. The launcher finds a compatible Python installation.
 
 - Claude Code uses available transcripts, prompt history, and its stats ledger. Older token counts reconstructed from the ledger are approximate.
 - Codex counts unique session events. Database totals are a cross-check for cumulative snapshots. Database-only threads are excluded when their inherited token balance is unknown. The history database can still supply activity and tool counts.
-- For Cursor, use `--cursor-csv /path/to/usage.csv` with an export the person provides. Use `--cursor-browser` only when they request the browser export. A supplied CSV may cover a shorter range than local logs. Record known export limitations with `--cursor-note`.
-- Grok Build support is experimental and available through the standalone collector with `--grok-experimental`. Cross-check the totals before sharing them.
+- When Grok Build (Cursor) is detected, the starter command requests its usage CSV in the person's browser. They may need to sign in. Omit `--cursor-browser` to skip the download, or replace it with `--cursor-csv /path/to/usage.csv` when they supply a CSV. A supplied CSV may cover a shorter range than local logs. Record known export limitations with `--cursor-note`.
+- The standalone collector's separate adapter for Grok Build terminal sessions under `~/.grok/sessions` is experimental. Enable it with `--grok-experimental` and cross-check its totals before sharing them.
 
 If collection reports no logs, `python3 scripts/wrapped_local.py doctor` shows where the collector looked. Use the computer that has the logs or choose the custom workflow with exports. Keep synthetic fixtures for verification and use real records for personal reports.
 
 ### Coverage and counts
 
-- The collector writes `out/local/coverage.json` with covered intervals per usage file. Review it and the local fact sheet before making claims about the year. Gaps in Claude's ledger and transcripts stay visible. A supplied Cursor CSV uses the dates of its first and last records.
+- The collector writes `out/local/coverage.json` with covered intervals per usage file. Review it and the local fact sheet before making claims about the year. Gaps in Claude's ledger and transcripts stay visible. A CSV supplied through `--cursor-csv` uses the dates of its first and last records.
 - Token totals count all available records. The collector uses overlapping dates for agent token shares and for the token pace and active-day inputs to its AI-pilled score. Keep the reported dates and explain when there are too few records or no common dates to make a comparison.
 - The provider analyzer has its own facts and coverage assumptions. For a story using mixed sources, verify that each comparison uses comparable dates before presenting it. The standalone analyzer's current CLI accepts the usage files and request log.
 - Treat log-derived hours as estimates. Use `--hours-per-week` for a value the person supplied and retain the original log estimate. Phrase an annualized token pace as a rate.
