@@ -1,6 +1,6 @@
 # Third-party and asset notices
 
-The root Apache-2.0 license covers AgentWrapped's project code and documentation in this proposal. It does not replace third-party licenses or grant general rights to ES branding, music or trademarks. The proposed limited ES asset permission is in [BRANDING.md](BRANDING.md) and [licenses/ES-BRAND-ASSETS.md](licenses/ES-BRAND-ASSETS.md); it is a review draft, not an operative grant.
+The root Apache-2.0 license covers AgentWrapped's code and documentation. [BRANDING.md](BRANDING.md) summarizes the separate [ES Brand Assets License](licenses/ES-BRAND-ASSETS.md) for approved ES artwork. The other bundled assets retain their own terms.
 
 ## Fonts
 
@@ -10,16 +10,16 @@ Retain those notices when redistributing fonts. Font licenses and reserved font 
 
 ## Reference theme and music
 
-| Files | Status in this private repository |
+| Files | License or clearance |
 |---|---|
-| `assets/logos/` | ES Consulting logos. Excluded from Apache-2.0. Proposed Wrapped-only permission requires owner/legal review and asset approval. |
-| `assets/crew/` | Supplied ES reference illustrations. Excluded from Apache-2.0. Proposed Wrapped-only permission requires owner/legal review and asset approval. |
+| `assets/logos/` | Approved ES Consulting logos under the ES Brand Assets License. |
+| `assets/crew/` | Approved ES acorn crew illustrations under the ES Brand Assets License. |
 | `assets/partners/` | Partner badges and marks supplied with the reference theme. Their presence is not a grant of trademark or redistribution rights. |
 | `assets/music/es-wrapped-music.mp3` | Supplied soundtrack. No redistribution license was included in the source bundle; clear it or replace/remove it before public release. |
 
-Keeping these assets in a private working repository does not establish a public redistribution grant. A public release must document approved terms or replace the affected assets. `--no-music` and `--no-partners` omit those elements from rendered output; they do not remove files from a repository or release archive.
+Before a public release, document the terms for redistributing the partner badges and soundtrack and for including them in user-shared Wrapped outputs. The `--no-music` and `--no-partners` flags apply to rendered output only.
 
-The ES proposal applies only to approved logo/crew versions in `assets/brand-manifest.json`. It deliberately does not extend to partner badges or the soundtrack. Earlier MIT terms for code did not cover these reserved assets; the historical code notice remains in `licenses/LEGACY-MIT.txt`.
+The [asset manifest](assets/brand-manifest.json) lists the logo and crew file versions covered by the ES Brand Assets License. The historical MIT notice for earlier code revisions is in [licenses/LEGACY-MIT.txt](licenses/LEGACY-MIT.txt).
 
 ## Rendering tools
 

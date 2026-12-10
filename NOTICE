@@ -4,14 +4,14 @@ Copyright 2026 esconsulting-io
 Project code and documentation are licensed under Apache License 2.0, except
 where a file or asset has separate terms. See LICENSE and THIRD_PARTY_NOTICES.md.
 
-ESConsulting names, logos, illustrations and other reserved brand assets are
-not licensed under Apache-2.0. The proposed limited permission for Wrapped
-outputs is documented in BRANDING.md and licenses/ES-BRAND-ASSETS.md. That
-asset permission remains a review draft until expressly adopted by ES.
+The ES Brand Assets License covers the approved ESConsulting logos and
+illustrations listed in assets/brand-manifest.json. See BRANDING.md and
+licenses/ES-BRAND-ASSETS.md for permitted use in Wrapped outputs and
+compatible generator distributions.
 
-Fonts retain their individual SIL Open Font License terms. Partner marks and
-the supplied music are not covered by the ES brand-asset proposal.
+Fonts retain their individual SIL Open Font License terms. See
+THIRD_PARTY_NOTICES.md for partner marks and the supplied music.
 
 Earlier revisions used MIT for project code and documentation. Their notice
-is retained in licenses/LEGACY-MIT.txt; this change does not purport to revoke
-permissions already granted under those earlier revisions.
+is retained in licenses/LEGACY-MIT.txt. Existing grants for those earlier
+revisions continue under their original terms.

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Your year with coding agents (Claude Code, Codex, Cursor) as an interactive story, built from the logs on your computer.",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "bin": {
     "agentwrapped": "bin/agentwrapped.js"
   },
@@ -14,7 +14,10 @@
     "web/",
     "README.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "NOTICE",
+    "BRANDING.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/"
   ],
   "engines": {
     "node": ">=18"
