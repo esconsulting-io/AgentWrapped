@@ -21,10 +21,12 @@ from playwright.sync_api import sync_playwright
 
 
 def launch(p):
+    # Partial raster updates can leave stale text strokes between captured frames.
+    args = ["--disable-partial-raster"]
     try:
-        return p.chromium.launch()
+        return p.chromium.launch(args=args)
     except Exception:
-        return p.chromium.launch(channel="chrome")
+        return p.chromium.launch(channel="chrome", args=args)
 
 
 def open_page(browser, html: Path, fmt: str):
